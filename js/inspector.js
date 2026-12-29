@@ -1,5 +1,6 @@
 // ===== Инспектор: выделение, скрытие, свойства детали =====
 // По схеме bzview: выделение оверлеем, скрытие через hiddenParts.
+// Оверлей выделения — ребёнок меша: следует за деталью в анимации и каркасе.
 window.addEventListener('DOMContentLoaded', () => {
 const {scene, camera, renderer, THREE} = window.KK;
 
@@ -15,26 +16,38 @@ const P = {
 };
 const pRaycaster = new THREE.Raycaster();
 const hiddenParts = new Set();           // uuid скрытых деталей
-let pSelected = null;                    // {meshes:[…], label}
+let pSelected = null;                    // {meshes:[…], overlays:[…], label}
 
 const pSelMat = new THREE.LineBasicMaterial({color:0xe8a93c, transparent:true, opacity:0.55, depthTest:false});
 const pFillMat = new THREE.MeshBasicMaterial({color:0xe8a93c, transparent:true, opacity:0.11,
     depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2,
     side:THREE.DoubleSide});
-const pSelGroup = new THREE.Group();
-scene.add(pSelGroup);
+
+// оверлей помечаем как wire: счётчик кнопки, каркас и полупрозрачный режим его не видят
+function pTagOverlay(o){ o.userData.wire = true; o.userData.overlay = true; return o; }
+
+function pRemoveOverlays() {
+    if (!pSelected) return;
+    pSelected.meshes.forEach(m => {
+        [...m.children].forEach(k => {
+            if (k.userData.overlay) {
+                m.remove(k);
+                if (k.isLineSegments && k.geometry) k.geometry.dispose();
+            }
+        });
+    });
+    pSelected.overlays = [];
+}
 
 function pHighlight(t) {                 // обводка + заливка поверх детали
-    pSelGroup.clear();
     t.meshes.forEach(m => {
-        m.updateMatrixWorld(true);
-        const g = m.geometry;
-        const fill = new THREE.Mesh(g, pFillMat);
-        fill.applyMatrix4(m.matrixWorld); fill.renderOrder = 900;
-        pSelGroup.add(fill);
-        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(g, 40), pSelMat);
-        edges.applyMatrix4(m.matrixWorld); edges.renderOrder = 901;
-        pSelGroup.add(edges);
+        const fill = new THREE.Mesh(m.geometry, pFillMat);
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 40), pSelMat);
+        fill.renderOrder = 900;
+        edges.renderOrder = 901;
+        pTagOverlay(fill); pTagOverlay(edges);
+        m.add(fill); m.add(edges);
+        pSelected.overlays.push(edges);
     });
 }
 
@@ -47,19 +60,20 @@ function pMeshArtpose(m){                // позиция: у заглушек 
 }
 
 function pSelect(mesh) {
-    pSelected = {meshes:[mesh], label:pMeshLabel(mesh)};
-    pHighlight(pSelected);
+    pRemoveOverlays();
+    pSelected = {meshes:[mesh], overlays:[], label:pMeshLabel(mesh)};
     const bb = new THREE.Box3().setFromObject(mesh);
     const s = bb.getSize(new THREE.Vector3());
     P.name.textContent = pSelected.label;
     P.dims.textContent = s.x.toFixed(0) + ' × ' + s.y.toFixed(0) + ' × ' + s.z.toFixed(0) + ' мм';
     P.mat.textContent = pMeshMatName(mesh);
     P.pos.textContent = pMeshArtpose(mesh);
+    pHighlight(pSelected);
     P.panel.style.display = 'block';
     updateShowAllBtn();
 }
 function pDeselect() {
-    pSelGroup.clear();
+    pRemoveOverlays();
     pSelected = null;
     P.panel.style.display = 'none';
     updateShowAllBtn();
@@ -77,9 +91,7 @@ P.hide.onclick = () => {
 P.showAll.onclick = () => {
     hiddenParts.clear();
     const root = window.KK.current || scene;
-    root.traverse(o => { if (o.isMesh) o.visible = true; });
-    pSelGroup.visible = false;
-    setTimeout(()=>{ pSelGroup.visible = true; }, 0);
+    root.traverse(o => { if (o.isMesh && !o.userData.wire) o.visible = true; });
 };
 
 // ПКМ в браузере открывает меню — глушим на канвасе
@@ -88,15 +100,15 @@ renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 let pDownX = 0, pDownY = 0, pDownBtn = 0;
 renderer.domElement.addEventListener('pointerdown', e => { pDownX = e.clientX; pDownY = e.clientY; pDownBtn = e.button; });
 renderer.domElement.addEventListener('pointerup', e => {
-	if (window.KK.wireMode) return; 
+    if (window.KK.wireMode) return;
     if (Math.hypot(e.clientX - pDownX, e.clientY - pDownY) > 6) return;   // это было вращение/перенос
     const r = renderer.domElement.getBoundingClientRect();
     pRaycaster.setFromCamera(new THREE.Vector2(
         ((e.clientX - r.left) / r.width) * 2 - 1,
         -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-        const pickable = [];
+    const pickable = [];
     const root = window.KK.current || scene;
-    root.traverse(o => { if (o.isMesh && o.visible) pickable.push(o); });
+    root.traverse(o => { if (o.isMesh && o.visible && !o.userData.wire) pickable.push(o); });
 
     const hits = pRaycaster.intersectObjects(pickable, false);
     if (pDownBtn === 2) {                                   // ПКМ — скрыть

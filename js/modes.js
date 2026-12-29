@@ -1,7 +1,6 @@
 // ===== Режимы отображения: обычный / каркас / полупрозрачный =====
-// Обычный: модель с текстурами + чёрные рёбра видимых граней.
-// Каркас: модель скрыта; видимые рёбра — чёрные, скрытые панелями — серые.
-// Полупрозрачный: модель с прозрачностью 0.3 + чёрные рёбра поверх.
+// Рёбра — дети своего меша (схема референса): всегда совпадают с деталью
+// и едут вместе с анимацией — дополнительная привязка не нужна.
 window.addEventListener('DOMContentLoaded', () => {
 function whenKK(cb){ if (window.KK && window.KK.THREE) cb(); else setTimeout(()=>whenKK(cb), 50); }
 whenKK(() => {
@@ -13,9 +12,6 @@ let modeIdx = 0;
 let wireMode = false;
 let ghostMode = false;
 
-const wireRoot = new THREE.Group();
-scene.add(wireRoot);
-
 const occlMat = new THREE.MeshBasicMaterial({colorWrite:false, depthWrite:true, side:THREE.DoubleSide});
 const grayMat  = new THREE.LineBasicMaterial({color:0xa0a6ad, opacity:0.6, transparent:true, depthTest:false, depthWrite:false});
 const blackMat = new THREE.LineBasicMaterial({color:0x16181c, opacity:0.6, transparent:true, depthTest:true, depthWrite:false});
@@ -23,24 +19,31 @@ const blackMat = new THREE.LineBasicMaterial({color:0x16181c, opacity:0.6, trans
 let built = false;
 const meshByUuid = new Map();
 const parts = new Map();
-const origProps = new Map();   // материал -> исходные opacity/transparent/depthWrite/polygonOffset
+const origProps = new Map();
+
+// обход только родных мешей модели —wire-дети (occ/gray/black) пропускаем
+function eachModelMesh(cb){
+    const root = window.KK.current;
+    if (!root) return;
+    root.traverse(o => { if (o.isMesh && !o.userData.wire) cb(o); });
+}
 
 function buildWire(root){
-    wireRoot.clear();
+    // снять старых wire-детей, если buildWire вызывается повторно
+    [...meshByUuid.values()].forEach(m => [...m.children]
+        .filter(k => k.userData.wire).forEach(k => m.remove(k)));
     meshByUuid.clear(); parts.clear();
     root.updateMatrixWorld(true);
     root.traverse(o => {
-        if (!o.isMesh) return;
+        if (!o.isMesh || o.userData.wire) return;
         const edges = new THREE.EdgesGeometry(o.geometry, 40);
         const occ   = new THREE.Mesh(o.geometry, occlMat);
         const gray  = new THREE.LineSegments(edges, grayMat);
         const black = new THREE.LineSegments(edges, blackMat);
-        [occ, gray, black].forEach(x => x.applyMatrix4(o.matrixWorld));
+        [occ, gray, black].forEach(x => { x.userData.wire = true; x.userData.mesh = o; });
         gray.renderOrder = 1;
         black.renderOrder = 2;
-        occ.userData.mesh = o;
-        gray.userData.mesh = o;
-        wireRoot.add(occ); wireRoot.add(gray); wireRoot.add(black);
+        o.add(occ); o.add(gray); o.add(black);
         meshByUuid.set(o.uuid, o);
         parts.set(o.uuid, {occ, gray, black});
     });
@@ -51,8 +54,7 @@ function syncVisibility(){
     if (!built) return;
     const insp = window.KK.inspector;
     meshByUuid.forEach((mesh, uuid) => {
-        const p = parts.get(uuid);
-        if (!p) return;
+        const p = parts.get(uuid); if (!p) return;
         const show = mesh.visible && !(insp && insp.hiddenParts.has(uuid));
         p.black.visible = show;                 // рёбра во всех режимах
         p.occ.visible   = show && wireMode;     // заглушки — только в каркасе
@@ -60,12 +62,8 @@ function syncVisibility(){
     });
 }
 
-// включить/выключить полупрозрачность всех материалов модели
 function applyGhost(on){
-    const root = window.KK.current;
-    if (!root) return;
-    root.traverse(o => {
-        if (!o.isMesh) return;
+    eachModelMesh(o => {
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         mats.forEach(m => {
             if (!m) return;
@@ -81,12 +79,8 @@ function applyGhost(on){
     });
 }
 
-// сдвиг поверхностей от камеры, чтобы рёбра не мерцали поверх граней
 function applyEdgeOffset(on){
-    const root = window.KK.current;
-    if (!root) return;
-    root.traverse(o => {
-        if (!o.isMesh) return;
+    eachModelMesh(o => {
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         mats.forEach(m => {
             if (!m) return;
@@ -103,6 +97,14 @@ function applyEdgeOffset(on){
     });
 }
 
+// в каркасе прячем саму геометрию — материал, а не объект: тогда дочерние линии остаются видимыми
+function applyModelHidden(on){
+    eachModelMesh(o => {
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(m => { if (m) m.visible = !on; });
+    });
+}
+
 function setMode(idx){
     modeIdx = ((idx % MODES.length) + MODES.length) % MODES.length;
     const name = MODES[modeIdx];
@@ -110,15 +112,13 @@ function setMode(idx){
     const ghost = name === 'полупрозрачный';
     wireMode = wire;
     window.KK.wireMode = wire;
-    const root = window.KK.current;
-    if (root) root.visible = true;
     applyGhost(false);
     applyEdgeOffset(false);
     if (ghost) applyGhost(true);
-    if (root) root.visible = !wire;             // в каркасе модель прячем
-    if (root && !built) buildWire(root);        // рёбра строим всегда
-    wireRoot.visible = true;
-    applyEdgeOffset(!wire);                     // в каркасе модель скрыта — сдвиг не нужен
+    applyModelHidden(wire);
+    const root = window.KK.current;
+    if (root && !built) buildWire(root);
+    applyEdgeOffset(!wire);           // в каркасе геометрия скрыта — сдвиг не нужен
     ghostMode = ghost;
     btn.textContent = 'Режим: ' + name;
     syncVisibility();
@@ -133,7 +133,7 @@ window.addEventListener('keydown', e => {
 window.addEventListener('kk-model', () => { built = false; setMode(modeIdx); });
 setInterval(syncVisibility, 400);
 
-// клики в каркасном режиме — по линиям (в обычном и полупрозрачном клики обрабатывает инспектор)
+// клики в каркасном режиме — по линиям
 const ray = new THREE.Raycaster();
 ray.params.Line = {threshold: 3};
 let dX = 0, dY = 0, dBtn = 0;
@@ -145,10 +145,16 @@ renderer.domElement.addEventListener('pointerup', e => {
     ray.setFromCamera(new THREE.Vector2(
         ((e.clientX - r.left) / r.width) * 2 - 1,
         -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-    const lines = [];
-    wireRoot.traverse(o => { if (o.isLineSegments && o.visible) lines.push(o); });
-    const hits = ray.intersectObjects(lines, false);
     const insp = window.KK.inspector;
+    const lines = [];
+    eachModelMesh(o => {
+        if (!o.visible) return;
+        if (insp && insp.hiddenParts.has(o.uuid)) return;
+        const p = parts.get(o.uuid); if (!p) return;
+        if (p.black.visible) lines.push(p.black);
+        if (p.gray.visible) lines.push(p.gray);
+    });
+    const hits = ray.intersectObjects(lines, false);
     if (dBtn === 2) {
         if (hits.length) {
             const mesh = hits[0].object.userData.mesh;

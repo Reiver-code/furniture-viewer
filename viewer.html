@@ -26,6 +26,8 @@ const st=document.getElementById('st');
 const log=t=>{st.style.display='block';st.textContent+=t+'\n';};
 window.onerror=(m,s,l,c,e)=>{log('ОШИБКА: '+m+(e&&e.message?' / '+e.message:''));};
 import * as THREE from 'three';
+window.THREE = THREE;
+
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x2b2f36);
@@ -62,6 +64,8 @@ if(!mid){
       const c=box.getCenter(new THREE.Vector3()), s=box.getSize(new THREE.Vector3()).length();
       scene.add(g.scene);
       window.KK.current=g.scene;
+      setupAnimation();
+
       window.dispatchEvent(new Event('kk-model'));
       cam.position.copy(c).add(new THREE.Vector3(1,0.7,1).normalize().multiplyScalar(s*1.5));
       ctl.target.copy(c); cam.lookAt(c);
@@ -94,14 +98,121 @@ Object.assign(showAllBtn.style, {
 document.body.appendChild(showAllBtn);
 showAllBtn.addEventListener('click', () => {
   if (window.KK.inspector) window.KK.inspector.showAll();
-  else (window.KK.current || scene).traverse(o => { if (o.isMesh) o.visible = true; });
+  else (window.KK.current || scene).traverse(o => { if (o.isMesh && !o.userData.wire) o.visible = true; });
+
+
 });
 setInterval(() => {
   const root = window.KK.current || scene;
   let total = 0, hidden = 0;
-  root.traverse(o => { if (o.isMesh) { total++; if (!o.visible) hidden++; } });
-  showAllBtn.style.display=hidden>0?'block':'none';
+  root.traverse(o => { if (o.isMesh && !o.userData.wire) { total++; if (!o.visible) hidden++; } });
+  showAllBtn.style.display = (total > 0 && hidden > 0) ? 'block' : 'none';
+
 }, 300);
+
+
+// ===== Анимация деталей: кнопка =====
+let animItems=[], animPlaying=false, animStart=0, animSet=null, animBtn=null;
+const ANIM_DURATION=700, ANIM_MS_MIN=180, ANIM_MS_MAX=12000;
+
+function clearAnim(){
+  animItems.forEach(it=>{ try{
+    if(it.mesh && KK.current) KK.current.attach(it.mesh);
+    if(it.pivot && it.pivot.parent) it.pivot.parent.remove(it.pivot);
+  }catch(e){} });
+  animItems=[]; animPlaying=false; animSet=null;
+}
+
+function setupAnimation(){
+  clearAnim();
+  const cur=KK.current; if(!cur) return;
+  cur.updateMatrixWorld(true);
+  const table=(cur.userData && Array.isArray(cur.userData.anims) && cur.userData.anims.length)?cur.userData.anims:null;
+  const nodesByAnim={};
+  cur.traverse(o=>{ const ai=o.userData&&o.userData.animIdx;
+    if(ai!==undefined&&ai>=0&&(!table||table[ai])) (nodesByAnim[ai]=nodesByAnim[ai]||[]).push(o); });
+  if(table) Object.keys(nodesByAnim).forEach(k=>{
+    const row=table[+k]; if(!row||!row.v||!row.p1||!row.p2) return;
+    const meshes=nodesByAnim[+k];
+    const p1=new THREE.Vector3().fromArray(row.p1);
+    const p2=new THREE.Vector3().fromArray(row.p2);
+    const pivot=new THREE.Group(); pivot.position.copy(p1);
+    cur.add(pivot); cur.updateMatrixWorld(true);
+    meshes.forEach(m=>pivot.attach(m));
+
+
+    const axis=p2.clone().sub(p1).normalize();
+
+    const durMs=Math.min(ANIM_MS_MAX,Math.max(ANIM_MS_MIN,((row.d>0)?row.d:1)*1000));
+    if(row.t==='slide')
+      animItems.push({animIdx:+k,pivot,meshes,slide:true,moveVec:axis.clone(),basePos:pivot.position.clone(),durMs,progress:0,open:false});
+    else
+      animItems.push({animIdx:+k,pivot,meshes,slide:false,axis,angleRad:(row.a||90)*Math.PI/180,baseQuat:pivot.quaternion.clone(),durMs,progress:0,open:false});
+  });
+  if(!animItems.length){
+    const toC=[]; cur.traverse(o=>{ if(o.userData&&o.userData.anim===true&&(o.userData.type==='rotate'||o.userData.type==='slide')) toC.push(o); });
+    toC.forEach((mesh,i)=>{
+      const ud=mesh.userData;
+      const p1=new THREE.Vector3().fromArray(ud.axisP1);
+const p2=new THREE.Vector3().fromArray(ud.axisP2);
+const pivot=new THREE.Group(); pivot.position.copy(p1);
+cur.add(pivot); cur.updateMatrixWorld(true); pivot.attach(mesh);
+const axis=p2.clone().sub(p1).normalize();
+
+      if(ud.type==='slide')
+        animItems.push({animIdx:i,pivot,mesh,slide:true,moveVec:axis.clone(),basePos:pivot.position.clone(),durMs:ANIM_DURATION,progress:0,open:false});
+      else
+        animItems.push({animIdx:i,pivot,mesh,slide:false,axis,angleRad:(ud.angle||90)*Math.PI/180,baseQuat:pivot.quaternion.clone(),durMs:ANIM_DURATION,progress:0,open:false});
+    });
+  }
+  if(animItems.length) console.log('[anim] элементов анимации из данных модели: '+animItems.length);
+  refreshAnimBtn();
+}
+
+function refreshAnimBtn(){
+  if(!animBtn) return;
+  if(!animItems.length){ animBtn.style.display='none'; return; }
+  animBtn.style.display='flex';
+  animBtn.textContent='Запустить анимацию';
+
+}
+
+function applyItem(it,t){
+  if(it.slide) it.pivot.position.copy(it.basePos).addScaledVector(it.moveVec,t);
+  else{ const q=new THREE.Quaternion().setFromAxisAngle(it.axis,it.angleRad*t);
+    it.pivot.quaternion.copy(it.baseQuat).multiply(q); }
+}
+function toggleAnimationFor(items){
+  if(!items||!items.length) return false;
+  const opening=!items.some(it=>it.open);
+  items.forEach(it=>{ it.from=(it.progress||0); it.open=opening; });
+  animSet=items; animPlaying=true; animStart=performance.now();
+  return true;
+}
+function updateAnimation(now){
+  if(!animPlaying) return;
+  const el=now-animStart, set=animSet||animItems; let allDone=true;
+  set.forEach(it=>{
+    const durMs=it.durMs||ANIM_DURATION; let f=Math.min(1,el/durMs); if(f<1) allDone=false;
+    const ease=f<0.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+    const target=it.open?1:0, from=(it.from!==undefined?it.from:(it.progress||0));
+    it.progress=from+(target-from)*ease; applyItem(it,it.progress);
+  });
+  if(allDone){ animPlaying=false; refreshAnimBtn(); }
+}
+(function animLoop(){ requestAnimationFrame(animLoop); updateAnimation(performance.now()); })();
+
+animBtn=document.createElement('button');
+animBtn.id='animBtn';
+animBtn.textContent='Запустить анимацию';
+Object.assign(animBtn.style,{position:'fixed',bottom:'70px',left:'50%',transform:'translateX(-50%)',
+  zIndex:'9999',padding:'10px 22px',borderRadius:'22px',border:'none',background:'#fff',color:'#222',
+  fontWeight:'600',boxShadow:'0 2px 10px rgba(0,0,0,.35)',display:'none',cursor:'pointer'});
+animBtn.addEventListener('click',()=>{ toggleAnimationFor(animItems); });
+
+document.body.appendChild(animBtn);
+
+
 </script>
 <script src="js/inspector.js"></script>
 <script src="js/modes.js"></script>

@@ -1,0 +1,1107 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "kk-convert 1.2"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "extras": {
+    "kkVersion": 1,
+    "modelName": "Model",
+    "anims": [
+     {
+      "v": 1,
+      "t": "rotate",
+      "a": 75,
+      "s": 18,
+      "d": 1,
+      "p": -1,
+      "p1": [
+       2,
+       798,
+       500
+      ],
+      "p2": [
+       2,
+       2,
+       500
+      ],
+      "animType": 1
+     }
+    ]
+   }
+  }
+ ],
+ "nodes": [
+  {
+   "name": "Боковина левая",
+   "mesh": 0,
+   "extras": {
+    "kind": "panel",
+    "part": "Боковина левая",
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1,
+    "grain": 1,
+    "grainLW": [
+     500,
+     800
+    ],
+    "grainSrc": "mm",
+    "matName": "ДСП 18 мм Эггер Сланец Скиваро 18 мм F235 ST10",
+    "texFile": ""
+   }
+  },
+  {
+   "name": "Боковина правая",
+   "mesh": 1,
+   "extras": {
+    "kind": "panel",
+    "part": "Боковина правая",
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1,
+    "grain": 1,
+    "grainLW": [
+     500,
+     800
+    ],
+    "grainSrc": "mm",
+    "matName": "ДСП 18 мм Эггер Сланец Скиваро 18 мм F235 ST10",
+    "texFile": ""
+   }
+  },
+  {
+   "name": "Дно",
+   "mesh": 2,
+   "extras": {
+    "kind": "panel",
+    "part": "Дно",
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1,
+    "grain": 1,
+    "grainLW": [
+     564,
+     500
+    ],
+    "grainSrc": "mm",
+    "matName": "ДСП 18 мм Эггер Сланец Скиваро 18 мм F235 ST10",
+    "texFile": ""
+   }
+  },
+  {
+   "name": "Крыша",
+   "mesh": 3,
+   "extras": {
+    "kind": "panel",
+    "part": "Крыша",
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1,
+    "grain": 1,
+    "grainLW": [
+     564,
+     500
+    ],
+    "grainSrc": "mm",
+    "matName": "ДСП 18 мм Эггер Сланец Скиваро 18 мм F235 ST10",
+    "texFile": ""
+   }
+  },
+  {
+   "name": "Фронтальная",
+   "mesh": 4,
+   "extras": {
+    "kind": "panel",
+    "part": "Фронтальная",
+    "blockIdx": 0,
+    "blockName": "Блок 0",
+    "animIdx": 0,
+    "grain": 1,
+    "grainLW": [
+     596,
+     796
+    ],
+    "grainSrc": "mm",
+    "matName": "ДСП 18 мм Эггер Сланец Скиваро 18 мм F235 ST10",
+    "texFile": ""
+   }
+  },
+  {
+   "name": "Петля накладная GTV ZP-BIC09 H=0",
+   "mesh": 5,
+   "extras": {
+    "kind": "fastener",
+    "part": "Петля накладная GTV ZP-BIC09 H=0",
+    "holes": [
+     [
+      18,
+      665.534,
+      463,
+      6,
+      665.534,
+      463,
+      2.5
+     ],
+     [
+      18,
+      697.534,
+      463,
+      6,
+      697.534,
+      463,
+      2.5
+     ],
+     [
+      31,
+      704.034,
+      500,
+      31,
+      704.034,
+      502.5,
+      1.25
+     ],
+     [
+      31,
+      659.034,
+      500,
+      31,
+      659.034,
+      502.5,
+      1.25
+     ],
+     [
+      21.5,
+      681.534,
+      500,
+      21.5,
+      681.534,
+      512,
+      17.5
+     ]
+    ],
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1
+   }
+  },
+  {
+   "name": "Петля накладная GTV ZP-BIC09 H=0",
+   "mesh": 6,
+   "extras": {
+    "kind": "fastener",
+    "part": "Петля накладная GTV ZP-BIC09 H=0",
+    "holes": [
+     [
+      18,
+      106.6,
+      463,
+      6,
+      106.6,
+      463,
+      2.5
+     ],
+     [
+      18,
+      138.6,
+      463,
+      6,
+      138.6,
+      463,
+      2.5
+     ],
+     [
+      31,
+      145.1,
+      500,
+      31,
+      145.1,
+      502.5,
+      1.25
+     ],
+     [
+      31,
+      100.1,
+      500,
+      31,
+      100.1,
+      502.5,
+      1.25
+     ],
+     [
+      21.5,
+      122.6,
+      500,
+      21.5,
+      122.6,
+      512,
+      17.5
+     ]
+    ],
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1
+   }
+  },
+  {
+   "name": "Евровинт 7х50",
+   "mesh": 7,
+   "extras": {
+    "kind": "fastener",
+    "part": "Евровинт 7х50",
+    "holes": [
+     [
+      0,
+      9,
+      468,
+      18,
+      9,
+      468,
+      4
+     ],
+     [
+      18,
+      9,
+      468,
+      51,
+      9,
+      468,
+      2.5
+     ]
+    ],
+    "blockIdx": 1,
+    "blockName": "Блок 1",
+    "animIdx": -1
+   }
+  },
+  {
+   "name": "Евровинт 7х50",
+   "mesh": 8,
+   "extras": {
+    "kind": "fastener",
+    "part": "Евровинт 7х50",
+    "holes": [
+     [
+      0,
+      9,
+      84,
+      18,
+      9,
+      84,
+      4
+     ],
+     [
+      18,
+      9,
+      84,
+      51,
+      9,
+      84,
+      2.5
+     ]
+    ],
+    "blockIdx": 1,
+    "blockName": "Блок 1",
+    "animIdx": -1
+   }
+  },
+  {
+   "name": "Евровинт 7х50",
+   "mesh": 9,
+   "extras": {
+    "kind": "fastener",
+    "part": "Евровинт 7х50",
+    "holes": [
+     [
+      0,
+      791,
+      468,
+      18,
+      791,
+      468,
+      4
+     ],
+     [
+      18,
+      791,
+      468,
+      51,
+      791,
+      468,
+      2.5
+     ]
+    ],
+    "blockIdx": 2,
+    "blockName": "Блок 2",
+    "animIdx": -1
+   }
+  },
+  {
+   "name": "Евровинт 7х50",
+   "mesh": 10,
+   "extras": {
+    "kind": "fastener",
+    "part": "Евровинт 7х50",
+    "holes": [
+     [
+      0,
+      791,
+      84,
+      18,
+      791,
+      84,
+      4
+     ],
+     [
+      18,
+      791,
+      84,
+      51,
+      791,
+      84,
+      2.5
+     ]
+    ],
+    "blockIdx": 2,
+    "blockName": "Блок 2",
+    "animIdx": -1
+   }
+  },
+  {
+   "name": "Евровинт 7х50",
+   "mesh": 11,
+   "extras": {
+    "kind": "fastener",
+    "part": "Евровинт 7х50",
+    "holes": [
+     [
+      600,
+      9,
+      468,
+      582,
+      9,
+      468,
+      4
+     ],
+     [
+      582,
+      9,
+      468,
+      549,
+      9,
+      468,
+      2.5
+     ]
+    ],
+    "blockIdx": 3,
+    "blockName": "Блок 3",
+    "animIdx": -1
+   }
+  },
+  {
+   "name": "Евровинт 7х50",
+   "mesh": 12,
+   "extras": {
+    "kind": "fastener",
+    "part": "Евровинт 7х50",
+    "holes": [
+     [
+      600,
+      9,
+      84,
+      582,
+      9,
+      84,
+      4
+     ],
+     [
+      582,
+      9,
+      84,
+      549,
+      9,
+      84,
+      2.5
+     ]
+    ],
+    "blockIdx": 3,
+    "blockName": "Блок 3",
+    "animIdx": -1
+   }
+  },
+  {
+   "name": "Евровинт 7х50",
+   "mesh": 13,
+   "extras": {
+    "kind": "fastener",
+    "part": "Евровинт 7х50",
+    "holes": [
+     [
+      600,
+      791,
+      468,
+      582,
+      791,
+      468,
+      4
+     ],
+     [
+      582,
+      791,
+      468,
+      549,
+      791,
+      468,
+      2.5
+     ]
+    ],
+    "blockIdx": 4,
+    "blockName": "Блок 4",
+    "animIdx": -1
+   }
+  },
+  {
+   "name": "Евровинт 7х50",
+   "mesh": 14,
+   "extras": {
+    "kind": "fastener",
+    "part": "Евровинт 7х50",
+    "holes": [
+     [
+      600,
+      791,
+      84,
+      582,
+      791,
+      84,
+      4
+     ],
+     [
+      582,
+      791,
+      84,
+      549,
+      791,
+      84,
+      2.5
+     ]
+    ],
+    "blockIdx": 4,
+    "blockName": "Блок 4",
+    "animIdx": -1
+   }
+  }
+ ],
+ "meshes": [
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0
+     },
+     "indices": 1,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 4
+     },
+     "indices": 5,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 6
+     },
+     "indices": 7,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 8
+     },
+     "indices": 9,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 10
+     },
+     "indices": 11,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 12
+     },
+     "indices": 13,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 14
+     },
+     "indices": 15,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 16
+     },
+     "indices": 17,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 18
+     },
+     "indices": 19,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 20
+     },
+     "indices": 21,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 22
+     },
+     "indices": 23,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 24
+     },
+     "indices": 25,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 26
+     },
+     "indices": 27,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 28
+     },
+     "indices": 29,
+     "material": 1
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "pbrMetallicRoughness": {
+    "metallicFactor": 0,
+    "roughnessFactor": 0.8,
+    "baseColorFactor": [
+     0,
+     1,
+     0,
+     1
+    ]
+   },
+   "name": "ДСП 18 мм Эггер Сланец Скиваро 18 мм F235 ST10",
+   "extras": {
+    "kk": "color"
+   },
+   "doubleSided": true
+  },
+  {
+   "pbrMetallicRoughness": {
+    "metallicFactor": 0,
+    "roughnessFactor": 0.8,
+    "baseColorFactor": [
+     0.0030980392156862747,
+     0.003058823529411765,
+     0.0029411764705882353,
+     1
+    ]
+   },
+   "name": "",
+   "extras": {
+    "kk": "color"
+   },
+   "doubleSided": true
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 8,
+   "type": "VEC3",
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    18,
+    800,
+    500
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5125,
+   "count": 36,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 8,
+   "type": "VEC3",
+   "min": [
+    582,
+    0,
+    0
+   ],
+   "max": [
+    600,
+    800,
+    500
+   ]
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5125,
+   "count": 36,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 8,
+   "type": "VEC3",
+   "min": [
+    18,
+    0,
+    0
+   ],
+   "max": [
+    582,
+    18,
+    500
+   ]
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5125,
+   "count": 36,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 8,
+   "type": "VEC3",
+   "min": [
+    18,
+    782,
+    0
+   ],
+   "max": [
+    582,
+    800,
+    500
+   ]
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5125,
+   "count": 36,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 8,
+   "componentType": 5126,
+   "count": 8,
+   "type": "VEC3",
+   "min": [
+    2,
+    2,
+    500
+   ],
+   "max": [
+    598,
+    798,
+    518
+   ]
+  },
+  {
+   "bufferView": 9,
+   "componentType": 5125,
+   "count": 36,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 10,
+   "componentType": 5126,
+   "count": 80,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 11,
+   "componentType": 5125,
+   "count": 240,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 12,
+   "componentType": 5126,
+   "count": 80,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 13,
+   "componentType": 5125,
+   "count": 240,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 14,
+   "componentType": 5126,
+   "count": 32,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 15,
+   "componentType": 5125,
+   "count": 96,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 16,
+   "componentType": 5126,
+   "count": 32,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 17,
+   "componentType": 5125,
+   "count": 96,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 18,
+   "componentType": 5126,
+   "count": 32,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 19,
+   "componentType": 5125,
+   "count": 96,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 20,
+   "componentType": 5126,
+   "count": 32,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 21,
+   "componentType": 5125,
+   "count": 96,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 22,
+   "componentType": 5126,
+   "count": 32,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 23,
+   "componentType": 5125,
+   "count": 96,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 24,
+   "componentType": 5126,
+   "count": 32,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 25,
+   "componentType": 5125,
+   "count": 96,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 26,
+   "componentType": 5126,
+   "count": 32,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 27,
+   "componentType": 5125,
+   "count": 96,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 28,
+   "componentType": 5126,
+   "count": 32,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 29,
+   "componentType": 5125,
+   "count": 96,
+   "type": "SCALAR"
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 96
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 96,
+   "byteLength": 144
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 240,
+   "byteLength": 96
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 336,
+   "byteLength": 144
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 480,
+   "byteLength": 96
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 576,
+   "byteLength": 144
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 720,
+   "byteLength": 96
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 816,
+   "byteLength": 144
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 960,
+   "byteLength": 96
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 1056,
+   "byteLength": 144
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 1200,
+   "byteLength": 960
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 2160,
+   "byteLength": 960
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 3120,
+   "byteLength": 960
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 4080,
+   "byteLength": 960
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 5040,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 5424,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 5808,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 6192,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 6576,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 6960,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7344,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7728,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 8112,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 8496,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 8880,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 9264,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 9648,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 10032,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 10416,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 10800,
+   "byteLength": 384
+  }
+ ],
+ "buffers": [
+  {
+   "byteLength": 11184,
+   "uri": "model.bin"
+  }
+ ]
+}
