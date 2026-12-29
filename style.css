@@ -1,0 +1,19 @@
+html,body{margin:0;height:100%}
+#st{position:fixed;top:10px;left:10px;color:#fff;font:14px monospace;background:rgba(0,0,0,.5);padding:6px 10px;z-index:9;white-space:pre}
+#propsPanel{position:fixed;right:12px;top:64px;width:262px;max-width:calc(100vw - 24px);
+    background:rgba(255,255,255,.94);border:1px solid #d3d3d9;border-radius:12px;
+    padding:12px 14px;z-index:55;font:13px/1.5 sans-serif;color:#0b0b0c;
+    backdrop-filter:blur(6px);display:none}
+#propsPanel h3{margin:0 0 10px;font-size:14px;font-weight:800;word-break:break-word;padding-right:20px}
+#propsPanel .row{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+#propsPanel .row span:first-child{color:#6b6b73}
+#propsPanel button{margin-top:10px;width:100%;padding:8px;cursor:pointer;border:none;
+    border-radius:999px;background:#0b0b0c;color:#fff;font-weight:700;font-size:13px}
+#propsPanel button.ghost{background:transparent;color:#0b0b0c;border:1px solid #d3d3d9}
+#propsPanel button.ghost:hover{background:#f0f0f3}
+#propsPanel .lay-x{position:absolute;top:8px;right:8px;width:26px;height:26px;border:1px solid #d3d3d9;
+    border-radius:7px;background:#fff;color:#2a2a2e;font-size:16px;cursor:pointer;margin:0}
+
+#modeBtn{position:fixed;right:12px;top:16px;z-index:55;padding:8px 14px;border-radius:999px;
+    border:1px solid #d3d3d9;background:#fff;color:#0b0b0c;font:700 13px sans-serif;cursor:pointer}
+#modeBtn:hover{background:#f0f0f3}
