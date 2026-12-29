@@ -17,3 +17,15 @@ html,body{margin:0;height:100%}
 #modeBtn{position:fixed;right:12px;top:16px;z-index:55;padding:8px 14px;border-radius:999px;
     border:1px solid #d3d3d9;background:#fff;color:#0b0b0c;font:700 13px sans-serif;cursor:pointer}
 #modeBtn:hover{background:#f0f0f3}
+
+/* мобильные экраны: панель свойств на 80% ширины, по центру */
+@media (max-width:640px){
+  #propsPanel{
+    width:80% !important;
+    max-width:none !important;
+    left:10% !important;
+    right:auto !important;
+    top:64px !important;
+  }
+  #propsPanel h3{overflow-wrap:anywhere}
+}
