@@ -100,7 +100,7 @@ setInterval(() => {
   const root = window.KK.current || scene;
   let total = 0, hidden = 0;
   root.traverse(o => { if (o.isMesh) { total++; if (!o.visible) hidden++; } });
-  showAllBtn.style.display = (total > 0 && hidden === total) ? 'block' : 'none';
+  showAllBtn.style.display=hidden>0?'block':'none';
 }, 300);
 </script>
 <script src="js/inspector.js"></script>
