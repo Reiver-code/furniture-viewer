@@ -1,6 +1,6 @@
 html,body{margin:0;height:100%}
 #st{position:fixed;top:10px;left:10px;color:#fff;font:14px monospace;background:rgba(0,0,0,.5);padding:6px 10px;z-index:9;white-space:pre}
-#propsPanel{position:fixed;right:12px;top:64px;width:262px;max-width:calc(100vw - 24px);box-sizing:border-box;
+#propsPanel{position:fixed;right:12px;top:64px;width:262px;max-width:calc(100vw - 24px);
     background:rgba(255,255,255,.94);border:1px solid #d3d3d9;border-radius:12px;
     padding:12px 14px;z-index:55;font:13px/1.5 sans-serif;color:#0b0b0c;
     backdrop-filter:blur(6px);display:none}
@@ -12,21 +12,14 @@ html,body{margin:0;height:100%}
 #propsPanel button.ghost{background:transparent;color:#0b0b0c;border:1px solid #d3d3d9}
 #propsPanel button.ghost:hover{background:#f0f0f3}
 #propsPanel .lay-x{position:absolute;top:8px;right:8px;width:26px;height:26px;border:1px solid #d3d3d9;
-    border-radius:7px;background:#fff;color:#2a2a2e;font-size:16px;cursor:pointer;margin:0;
-    display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+    border-radius:7px;background:#fff;color:#2a2a2e;font-size:16px;cursor:pointer;margin:0}
 
 #modeBtn{position:fixed;right:12px;top:16px;z-index:55;padding:8px 14px;border-radius:999px;
     border:1px solid #d3d3d9;background:#fff;color:#0b0b0c;font:700 13px sans-serif;cursor:pointer}
 #modeBtn:hover{background:#f0f0f3}
 
-/* мобильные экраны: панель свойств на 80% ширины, по центру */
-@media (max-width:640px){
-  #propsPanel{
-    width:80% !important;
-    max-width:none !important;
-    left:10% !important;
-    right:auto !important;
-    top:64px !important;
-  }
-  #propsPanel h3{overflow-wrap:anywhere}
-}
+/* плавающая кнопка «Показать все детали» — появляется, когда скрыты все детали */
+#showAllBtn{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:55;
+    padding:10px 18px;border-radius:999px;border:1px solid #d3d3d9;background:#fff;color:#0b0b0c;
+    font:700 13px sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}
+#showAllBtn:hover{background:#f0f0f3}
