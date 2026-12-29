@@ -101,6 +101,23 @@ if(!mid){
     }
   );
 }
+// --- плавающая кнопка «Показать все детали» ---
+const showAllBtn=document.createElement('button');
+showAllBtn.id='showAllBtn';
+showAllBtn.textContent='Показать все детали';
+showAllBtn.style.display='none';
+document.body.appendChild(showAllBtn);
+showAllBtn.addEventListener('click',()=>{
+  if(window.KK.inspector) window.KK.inspector.showAll();
+  else scene.traverse(o=>{ if(o.isMesh) o.visible=true; });
+});
+setInterval(()=>{
+  const root=KK.current||scene;
+  let total=0, hidden=0;
+  root.traverse(o=>{ if(o.isMesh){ total++; if(!o.visible) hidden++; } });
+  showAllBtn.style.display=(total>0 && hidden===total)?'block':'none';
+},300);
+
 </script>
 <script src="js/inspector.js"></script>
 <script src="js/modes.js"></script>

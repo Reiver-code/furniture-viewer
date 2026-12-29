@@ -32,3 +32,10 @@ html,body{margin:0;height:100%}
   #propsPanel{width:80% !important;max-width:none !important;left:10% !important;right:auto !important;margin:0 !important}
   #propsPanel h3{overflow-wrap:anywhere}
 }
+#showAllBtn{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  z-index:60;background:#fff;color:#111;
+  font:600 14px/1.2 system-ui,sans-serif;
+  padding:12px 22px;border:none;border-radius:999px;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;
+}
