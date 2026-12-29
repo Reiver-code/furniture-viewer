@@ -39,25 +39,7 @@ const ctl=new OrbitControls(cam,ren.domElement); ctl.enableDamping=true;
 (function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam);})();
 
 
-// плавающая кнопка «Показать все детали» — видна, когда скрыты ВСЕ детали
-const showAllBtn=document.createElement('button');
-showAllBtn.id='showAllBtn';
-showAllBtn.textContent='Показать все детали';
-showAllBtn.style.display='none';
-document.body.appendChild(showAllBtn);
-setInterval(()=>{
-  const cur=window.KK&&window.KK.current;
-  let total=0,hidden=0;
-  if(cur)cur.traverse(o=>{if(o.isMesh){total++;if(!o.visible)hidden++;}});
-  showAllBtn.style.display=(cur&&total>0&&hidden===total)?'block':'none';
-},300);
-showAllBtn.addEventListener('click',()=>{
-  const cur=window.KK&&window.KK.current;
-  if(!cur)return;
-  cur.traverse(o=>{if(o.isMesh)o.visible=true;});
-  showAllBtn.style.display='none';
-  window.dispatchEvent(new Event('kk-model')); // чтобы инспектор пересинхронизировал счётчики
-});
+
 
 // какую модель открывать: ?m=<id папки из models.json>
 const mid=new URLSearchParams(location.search).get('m');
