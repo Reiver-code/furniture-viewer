@@ -47,7 +47,7 @@ const dl=new THREE.DirectionalLight(0xffffff,1.5); dl.position.set(2000,4000,300
 scene.add(new THREE.GridHelper(5000,50));
 const ctl=new OrbitControls(cam,ren.domElement); ctl.enableDamping=true;
 (function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam);})();
-new GLTFLoader().load('mode.gltf',
+new GLTFLoader().load('model.gltf',
   g=>{
    // log('модель загружена');
     g.scene.traverse(o=>{if(o.isMesh&&o.material){
