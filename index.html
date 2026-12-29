@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Модели мебели — вьюер</title>
+<style>
+body{margin:0;background:#2b2f36;color:#cfd4da;font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px}
+h1{font-size:22px;color:#fff;margin-bottom:6px}
+.sub{color:#7d8590;font-size:14px;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:#343a44;border-radius:12px;padding:18px;transition:background .15s}
+.card:hover{background:#3d4450}
+.card h2{font-size:17px;margin:0 0 8px;color:#fff}
+.card p{margin:0 0 14px;color:#9aa3ad;font-size:14px;min-height:40px}
+.card a{display:inline-block;background:#e8a93c;color:#22242a;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}
+.card a:hover{background:#f3bc55}
+.meta{color:#7d8590;font-size:12px;margin-top:12px}
+.empty{color:#9aa3ad}
+</style></head>
+<body><main>
+<h1>Модели</h1>
+<p class="sub">Кликните по карточке — вьюер откроет выбранную модель</p>
+<div id="list" class="grid"></div>
+<script>
+fetch('models.json').then(r=>r.json()).then(list=>{
+  const el=document.getElementById('list');
+  if(!Array.isArray(list)||!list.length){el.innerHTML='<p class="empty">Список пуст: добавьте модели в models.json</p>';return;}
+  el.innerHTML=list.map(m=>{
+    const name=String(m.name||m.id).replace(/</g,'&lt;');
+    const desc=String(m.desc||'').replace(/</g,'&lt;');
+    return '<div class="card"><h2>'+name+'</h2><p>'+desc+'</p>'+
+      '<a href="viewer.html?m='+encodeURIComponent(m.id)+'">Открыть вьюер</a>'+
+      (m.date?'<div class="meta">'+String(m.date).replace(/</g,'&lt;')+'</div>':'')+'</div>';
+  }).join('');
+}).catch(e=>{document.getElementById('list').innerHTML='<p class="empty">models.json не найден или повреждён</p>';});
+</script>
+</main></body></html>

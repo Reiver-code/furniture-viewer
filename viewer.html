@@ -1,0 +1,87 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<style>
+#hdr{position:fixed;top:10px;left:12px;z-index:50;color:#cfd4da;font:14px/1.4 system-ui,sans-serif;background:rgba(20,23,28,.7);padding:6px 12px;border-radius:8px}
+#hdr a{color:#e8a93c;text-decoration:none}
+#hdr b{margin-left:10px;font-weight:600}
+</style>
+</head>
+<body><div id="st" style="display:none"></div>
+<div id="hdr"><a href="index.html">&larr; Модели</a><b id="hname"></b></div>
+<button id="modeBtn" title="Переключить режим (клавиша W)">Режим: обычный</button>
+
+<div id="propsPanel">
+    <button class="lay-x" id="pClose" title="Закрыть">&times;</button>
+    <h3 id="pName">&mdash;</h3>
+    <div class="row"><span>Размеры</span><b id="pDims">&mdash;</b></div>
+    <div class="row"><span>Материал</span><b id="pMat" style="text-align:right">&mdash;</b></div>
+    <div class="row"><span>Позиция</span><b id="pPos" style="text-align:right">&mdash;</b></div>
+    <button id="pHide">Скрыть деталь</button>
+    <button id="pShowAll" class="ghost" style="display:none">Показать всё (N)</button>
+</div>
+<script type="module">
+const st=document.getElementById('st');
+const log=t=>{st.style.display='block';st.textContent+=t+'\n';};
+window.onerror=(m,s,l,c,e)=>{log('ОШИБКА: '+m+(e&&e.message?' / '+e.message:''));};
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x2b2f36);
+const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,10,200000);
+const ren=new THREE.WebGLRenderer({antialias:true});
+ren.setSize(innerWidth,innerHeight); document.body.appendChild(ren.domElement);
+window.KK={scene,camera:cam,renderer:ren,current:null,THREE};
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,2));
+const dl=new THREE.DirectionalLight(0xffffff,1.5); dl.position.set(2000,4000,3000); scene.add(dl);
+const ctl=new OrbitControls(cam,ren.domElement); ctl.enableDamping=true;
+(function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam);})();
+
+// какую модель открывать: ?m=<id папки из models.json>
+const mid=new URLSearchParams(location.search).get('m');
+const hname=document.getElementById('hname');
+if(!mid){
+  hname.textContent='модель не выбрана';
+  log('Модель не указана: выберите её на index.html или добавьте ?m=<id> к адресу страницы.');
+} else {
+  let info=null;
+  try{
+    const list=await (await fetch('models.json')).json();
+    info=(list||[]).find(x=>x.id===mid);
+  }catch(e){ /* models.json необязателен — работаем и без него */ }
+  const label=(info&&info.name)||mid;
+  hname.textContent=label;
+  document.title=label+' — вьюер';
+  new GLTFLoader().load('models/'+encodeURIComponent(mid)+'/model.gltf',
+    g=>{
+      g.scene.traverse(o=>{if(o.isMesh&&o.material){
+        if(o.material.opacity===undefined)o.material.opacity=1;
+        o.material.flatShading=true;o.material.needsUpdate=true;}});
+      const box=new THREE.Box3().setFromObject(g.scene);
+      const c=box.getCenter(new THREE.Vector3()), s=box.getSize(new THREE.Vector3()).length();
+      scene.add(g.scene);
+      window.KK.current=g.scene;
+      window.dispatchEvent(new Event('kk-model'));
+      cam.position.copy(c).add(new THREE.Vector3(1,0.7,1).normalize().multiplyScalar(s*1.5));
+      ctl.target.copy(c); cam.lookAt(c);
+    },
+    undefined,
+    e=>{
+      let msg;
+      if(e instanceof ProgressEvent){
+        const t=e.target||{};
+        msg='сбой запроса: '+(t.responseURL||'URL неизвестен')
+            +(t.status?' (HTTP '+t.status+')':'');
+      } else {
+        msg=(e&&e.message)||String(e);
+      }
+      log('ОШИБКА ЗАГРУЗКИ: '+msg);
+    }
+  );
+}
+</script>
+<script src="js/inspector.js"></script>
+<script src="js/modes.js"></script>
+
+</body></html>
