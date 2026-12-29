@@ -1,15 +1,15 @@
 <!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <style>
 #hdr{position:fixed;top:10px;left:12px;z-index:50;color:#cfd4da;font:14px/1.4 system-ui,sans-serif;background:rgba(20,23,28,.7);padding:6px 12px;border-radius:8px}
-#hdr a{color:#e8a93c;text-decoration:none}
-#hdr b{margin-left:10px;font-weight:600}
+#hdr b{font-weight:600}
 </style>
 </head>
 <body><div id="st" style="display:none"></div>
-<div id="hdr"><a href="index.html">&larr; Модели</a><b id="hname"></b></div>
+<div id="hdr"><b id="hname"></b></div>
 <button id="modeBtn" title="Переключить режим (клавиша W)">Режим: обычный</button>
 
 <div id="propsPanel">
@@ -21,7 +21,6 @@
     <button id="pHide">Скрыть деталь</button>
     <button id="pShowAll" class="ghost" style="display:none">Показать всё (N)</button>
 </div>
-<button id="showAllBtn" style="display:none">Показать все детали</button>
 <script type="module">
 const st=document.getElementById('st');
 const log=t=>{st.style.display='block';st.textContent+=t+'\n';};
@@ -38,6 +37,27 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x444444,2));
 const dl=new THREE.DirectionalLight(0xffffff,1.5); dl.position.set(2000,4000,3000); scene.add(dl);
 const ctl=new OrbitControls(cam,ren.domElement); ctl.enableDamping=true;
 (function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam);})();
+
+
+// плавающая кнопка «Показать все детали» — видна, когда скрыты ВСЕ детали
+const showAllBtn=document.createElement('button');
+showAllBtn.id='showAllBtn';
+showAllBtn.textContent='Показать все детали';
+showAllBtn.style.display='none';
+document.body.appendChild(showAllBtn);
+setInterval(()=>{
+  const cur=window.KK&&window.KK.current;
+  let total=0,hidden=0;
+  if(cur)cur.traverse(o=>{if(o.isMesh){total++;if(!o.visible)hidden++;}});
+  showAllBtn.style.display=(cur&&total>0&&hidden===total)?'block':'none';
+},300);
+showAllBtn.addEventListener('click',()=>{
+  const cur=window.KK&&window.KK.current;
+  if(!cur)return;
+  cur.traverse(o=>{if(o.isMesh)o.visible=true;});
+  showAllBtn.style.display='none';
+  window.dispatchEvent(new Event('kk-model')); // чтобы инспектор пересинхронизировал счётчики
+});
 
 // какую модель открывать: ?m=<id папки из models.json>
 const mid=new URLSearchParams(location.search).get('m');
@@ -84,24 +104,5 @@ if(!mid){
 </script>
 <script src="js/inspector.js"></script>
 <script src="js/modes.js"></script>
-<script>
-// Плавающая кнопка «Показать все детали»: появляется, когда скрыты все детали модели.
-// Работает независимо от панели свойств — даже если панель закрыта крестиком.
-(function(){
-  const sAll=document.getElementById('showAllBtn');
-  const pShowAll=document.getElementById('pShowAll'); // штатная кнопка инспектора
-  sAll.addEventListener('click',()=>{ if(pShowAll) pShowAll.click(); });
-  setInterval(()=>{
-    let show=false;
-    const cur=window.KK&&window.KK.current;
-    if(cur){
-      const meshes=[];
-      cur.traverse(o=>{ if(o.isMesh) meshes.push(o); });
-      if(meshes.length>0 && meshes.every(m=>!m.visible)) show=true;
-    }
-    sAll.style.display=show?'block':'none';
-  },300);
-})();
-</script>
 
 </body></html>
