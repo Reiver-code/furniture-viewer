@@ -38,9 +38,6 @@ const dl=new THREE.DirectionalLight(0xffffff,1.5); dl.position.set(2000,4000,300
 const ctl=new OrbitControls(cam,ren.domElement); ctl.enableDamping=true;
 (function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam);})();
 
-
-
-
 // какую модель открывать: ?m=<id папки из models.json>
 const mid=new URLSearchParams(location.search).get('m');
 const hname=document.getElementById('hname');
@@ -90,16 +87,15 @@ showAllBtn.textContent='Показать все детали';
 showAllBtn.style.display='none';
 document.body.appendChild(showAllBtn);
 showAllBtn.addEventListener('click',()=>{
-  if(window.KK.inspector) window.KK.inspector.showAll();
+  if(window.KK.inspector && window.KK.inspector.showAll) window.KK.inspector.showAll();
   else scene.traverse(o=>{ if(o.isMesh) o.visible=true; });
 });
 setInterval(()=>{
-  const root=KK.current||scene;
+  const root=window.KK.current||scene;
   let total=0, hidden=0;
   root.traverse(o=>{ if(o.isMesh){ total++; if(!o.visible) hidden++; } });
   showAllBtn.style.display=(total>0 && hidden===total)?'block':'none';
 },300);
-
 </script>
 <script src="js/inspector.js"></script>
 <script src="js/modes.js"></script>
