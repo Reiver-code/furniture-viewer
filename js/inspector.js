@@ -17,6 +17,7 @@ const P = {
 const pRaycaster = new THREE.Raycaster();
 const hiddenParts = new Set();           // uuid скрытых деталей
 let pSelected = null;                    // {meshes:[…], overlays:[…], label}
+let pSelTime = 0;                        // момент последнего выделения (защита от фантомного тапа)
 
 const pSelMat = new THREE.LineBasicMaterial({color:0xe8a93c, transparent:true, opacity:0.55, depthTest:false});
 const pFillMat = new THREE.MeshBasicMaterial({color:0xe8a93c, transparent:true, opacity:0.11,
@@ -70,7 +71,9 @@ function pSelect(mesh) {
     P.pos.textContent = pMeshArtpose(mesh);
     pHighlight(pSelected);
     P.panel.style.display = 'block';
+    pSelTime = Date.now();
     updateShowAllBtn();
+    
 }
 function pDeselect() {
     pRemoveOverlays();
@@ -85,10 +88,12 @@ function updateShowAllBtn() {
 P.close.onclick = pDeselect;
 P.hide.onclick = () => {
     if (!pSelected) return;
+    if (Date.now() - pSelTime < 400) return;   // фантомный клик сразу после выделения
     pSelected.meshes.forEach(m => { hiddenParts.add(m.uuid); m.visible = false; });
     pDeselect();
 };
 P.showAll.onclick = () => {
+     if (Date.now() - pSelTime < 400) return;
     hiddenParts.clear();
     const root = window.KK.current || scene;
     root.traverse(o => { if (o.isMesh && !o.userData.wire) o.visible = true; });
