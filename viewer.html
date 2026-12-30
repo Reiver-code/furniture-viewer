@@ -19,7 +19,7 @@
     <div class="row"><span>Материал</span><b id="pMat" style="text-align:right">&mdash;</b></div>
     <div class="row"><span>Позиция</span><b id="pPos" style="text-align:right">&mdash;</b></div>
     <button id="pHide">Скрыть деталь</button>
-    </div>
+</div>
 <script type="module">
 const st=document.getElementById('st');
 const log=t=>{st.style.display='block';st.textContent+=t+'\n';};
@@ -113,9 +113,6 @@ setInterval(() => {
 // ===== Анимация деталей: кнопка =====
 let animItems=[], animPlaying=false, animStart=0, animSet=null, animBtn=null;
 const ANIM_DURATION=700, ANIM_MS_MIN=180, ANIM_MS_MAX=12000;
-const svgPlay='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" fill="#fff"/></svg>';
-const svgPause='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="2.5" width="3.2" height="11" rx="1" fill="#fff"/><rect x="8.8" y="2.5" width="3.2" height="11" rx="1" fill="#fff"/></svg>';
-const modeBtnEl=document.getElementById('modeBtn');
 
 function clearAnim(){
   animItems.forEach(it=>{ try{
@@ -171,18 +168,29 @@ const axis=p2.clone().sub(p1).normalize();
   refreshAnimBtn();
 }
 
+const ICON_PLAY='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+const ICON_PAUSE='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg>';
 function refreshAnimBtn(){
   if(!animBtn) return;
   if(!animItems.length){ animBtn.style.display='none'; return; }
   animBtn.style.display='flex';
-  const playing=!!animSet&&animPlaying;
-  animBtn.innerHTML=playing?svgPause:svgPlay;
-  animBtn.title=playing?'Остановить анимацию':'Запустить анимацию';
-  if(modeBtnEl){
-    const r=modeBtnEl.getBoundingClientRect();
-    animBtn.style.top=(r.top+(r.height-40)/2)+'px';
-    animBtn.style.left=(r.left-48)+'px';
+  animBtn.innerHTML = animPlaying ? ICON_PAUSE : ICON_PLAY;
+  animBtn.title = animPlaying ? 'Остановить анимацию' : 'Запустить анимацию';
+  animBtn.setAttribute('aria-label', animBtn.title);
+  const mb=document.getElementById('modeBtn');
+  if(!mb) return;
+  const r=mb.getBoundingClientRect(), S=40, gap=8;
+  let left=r.left-gap-S;
+  let top=r.top+(r.height-S)/2;
+  const hdr=document.getElementById('hdr');
+  if(hdr){
+    const h=hdr.getBoundingClientRect();
+    // наезжаем на заголовок с названием модели — ставим кнопку под селектором
+    if(left < h.right+8 && top < h.bottom+8 && top+S > h.top) top=r.bottom+8;
   }
+  if(left<8) left=8;
+  animBtn.style.left=left+'px';
+  animBtn.style.top=top+'px';
 }
 
 function applyItem(it,t){
@@ -195,7 +203,6 @@ function toggleAnimationFor(items){
   const opening=!items.some(it=>it.open);
   items.forEach(it=>{ it.from=(it.progress||0); it.open=opening; });
   animSet=items; animPlaying=true; animStart=performance.now();
-  refreshAnimBtn();
   return true;
 }
 function updateAnimation(now){
@@ -213,10 +220,16 @@ function updateAnimation(now){
 
 animBtn=document.createElement('button');
 animBtn.id='animBtn';
+animBtn.style.display='none';
 animBtn.addEventListener('click',()=>{ toggleAnimationFor(animItems); });
-
 document.body.appendChild(animBtn);
-window.addEventListener('resize', refreshAnimBtn);
+
+// следим за шириной селектора режимов: «Полупрозрачный» раздвигает надпись — позиция пересчитывается сама
+(function(){
+  const mb=document.getElementById('modeBtn');
+  if(mb && window.ResizeObserver) new ResizeObserver(()=>refreshAnimBtn()).observe(mb);
+  else if(mb) mb.addEventListener('click',()=>setTimeout(refreshAnimBtn,0));
+})();
 
 
 </script>
