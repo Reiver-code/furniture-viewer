@@ -13,7 +13,14 @@
     3,
     4,
     5,
-    6
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
    ],
    "extras": {
     "kkVersion": 1,
@@ -24,11 +31,11 @@
  ],
  "nodes": [
   {
-   "name": "Вертикальная",
+   "name": "1. Вертикальная",
    "mesh": 0,
    "extras": {
     "kind": "panel",
-    "part": "Вертикальная",
+    "part": "1. Вертикальная",
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
@@ -39,15 +46,16 @@
     ],
     "grainSrc": "mm",
     "matName": "Столешница из компакт-плиты (HPL) SM`art CA06 Canyon Carbon",
-    "texFile": "t2ee6c3dc.jpg"
+    "texFile": "t2ee6c3dc.jpg",
+    "artpose": "1"
    }
   },
   {
-   "name": "Вертикальная",
+   "name": "2. Вертикальная",
    "mesh": 1,
    "extras": {
     "kind": "panel",
-    "part": "Вертикальная",
+    "part": "2. Вертикальная",
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
@@ -58,15 +66,16 @@
     ],
     "grainSrc": "mm",
     "matName": "Столешница из компакт-плиты (HPL) SM`art CA06 Canyon Carbon",
-    "texFile": "t2ee6c3dc.jpg"
+    "texFile": "t2ee6c3dc.jpg",
+    "artpose": "2"
    }
   },
   {
-   "name": "Верхняя планка",
+   "name": "3. Верхняя планка",
    "mesh": 2,
    "extras": {
     "kind": "panel",
-    "part": "Верхняя планка",
+    "part": "3. Верхняя планка",
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
@@ -77,15 +86,16 @@
     ],
     "grainSrc": "mm",
     "matName": "Столешница из компакт-плиты (HPL) SM`art CA06 Canyon Carbon",
-    "texFile": "t2ee6c3dc.jpg"
+    "texFile": "t2ee6c3dc.jpg",
+    "artpose": "3"
    }
   },
   {
-   "name": "Фронтальная",
+   "name": "4. Фронтальная",
    "mesh": 3,
    "extras": {
     "kind": "panel",
-    "part": "Фронтальная",
+    "part": "4. Фронтальная",
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
@@ -96,15 +106,16 @@
     ],
     "grainSrc": "mm",
     "matName": "Столешница из компакт-плиты (HPL) SM`art CA06 Canyon Carbon",
-    "texFile": "t2ee6c3dc.jpg"
+    "texFile": "t2ee6c3dc.jpg",
+    "artpose": "4"
    }
   },
   {
-   "name": "Фронтальная",
+   "name": "5. Фронтальная",
    "mesh": 4,
    "extras": {
     "kind": "panel",
-    "part": "Фронтальная",
+    "part": "5. Фронтальная",
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
@@ -115,15 +126,16 @@
     ],
     "grainSrc": "mm",
     "matName": "Столешница из компакт-плиты (HPL) SM`art CA06 Canyon Carbon",
-    "texFile": "t2ee6c3dc.jpg"
+    "texFile": "t2ee6c3dc.jpg",
+    "artpose": "5"
    }
   },
   {
-   "name": "Фронтальная",
+   "name": "6. Фронтальная",
    "mesh": 5,
    "extras": {
     "kind": "panel",
-    "part": "Фронтальная",
+    "part": "6. Фронтальная",
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
@@ -134,15 +146,148 @@
     ],
     "grainSrc": "mm",
     "matName": "Столешница из компакт-плиты (HPL) SM`art CA06 Canyon Carbon",
-    "texFile": "t2ee6c3dc.jpg"
+    "texFile": "t2ee6c3dc.jpg",
+    "artpose": "6"
+   }
+  },
+  {
+   "name": "7. Вертикальная",
+   "mesh": 6,
+   "extras": {
+    "kind": "panel",
+    "part": "7. Вертикальная",
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1,
+    "grain": 1,
+    "grainLW": [
+     70,
+     2158
+    ],
+    "grainSrc": "mm",
+    "matName": "Столешница из компакт-плиты (HPL) SM`art CA06 Canyon Carbon",
+    "texFile": "t2ee6c3dc.jpg",
+    "artpose": "7"
+   }
+  },
+  {
+   "name": "8. Вертикальная",
+   "mesh": 7,
+   "extras": {
+    "kind": "panel",
+    "part": "8. Вертикальная",
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1,
+    "grain": 1,
+    "grainLW": [
+     70,
+     2278
+    ],
+    "grainSrc": "mm",
+    "matName": "Столешница из компакт-плиты (HPL) SM`art CA06 Canyon Carbon",
+    "texFile": "t2ee6c3dc.jpg",
+    "artpose": "8"
+   }
+  },
+  {
+   "name": "9. Верхняя планка",
+   "mesh": 8,
+   "extras": {
+    "kind": "panel",
+    "part": "9. Верхняя планка",
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1,
+    "grain": 1,
+    "grainLW": [
+     70,
+     1544
+    ],
+    "grainSrc": "mm",
+    "matName": "Столешница из компакт-плиты (HPL) SM`art CA06 Canyon Carbon",
+    "texFile": "t2ee6c3dc.jpg",
+    "artpose": "9"
+   }
+  },
+  {
+   "name": "10. Фронтальная",
+   "mesh": 9,
+   "extras": {
+    "kind": "panel",
+    "part": "10. Фронтальная",
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1,
+    "grain": 1,
+    "grainLW": [
+     80,
+     2170
+    ],
+    "grainSrc": "mm",
+    "matName": "Столешница из компакт-плиты (HPL) SM`art CA06 Canyon Carbon",
+    "texFile": "t2ee6c3dc.jpg",
+    "artpose": "10"
+   }
+  },
+  {
+   "name": "11. Фронтальная",
+   "mesh": 10,
+   "extras": {
+    "kind": "panel",
+    "part": "11. Фронтальная",
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1,
+    "grain": 1,
+    "grainLW": [
+     80,
+     2290
+    ],
+    "grainSrc": "mm",
+    "matName": "Столешница из компакт-плиты (HPL) SM`art CA06 Canyon Carbon",
+    "texFile": "t2ee6c3dc.jpg",
+    "artpose": "11"
+   }
+  },
+  {
+   "name": "12. Фронтальная",
+   "mesh": 11,
+   "extras": {
+    "kind": "panel",
+    "part": "12. Фронтальная",
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1,
+    "grain": 1,
+    "grainLW": [
+     1704,
+     80
+    ],
+    "grainSrc": "mm",
+    "matName": "Столешница из компакт-плиты (HPL) SM`art CA06 Canyon Carbon",
+    "texFile": "t2ee6c3dc.jpg",
+    "artpose": "12"
    }
   },
   {
    "name": "окно 1 слева",
-   "mesh": 6,
+   "mesh": 12,
    "extras": {
     "kind": "profile",
     "part": "окно 1 слева",
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1,
+    "matName": "Вспомогательный материал"
+   }
+  },
+  {
+   "name": "окно 2 справа",
+   "mesh": 13,
+   "extras": {
+    "kind": "profile",
+    "part": "окно 2 справа",
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
@@ -227,9 +372,92 @@
    "primitives": [
     {
      "attributes": {
-      "POSITION": 18
+      "POSITION": 18,
+      "TEXCOORD_0": 19
      },
-     "indices": 19,
+     "indices": 20,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 21,
+      "TEXCOORD_0": 22
+     },
+     "indices": 23,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 24,
+      "TEXCOORD_0": 25
+     },
+     "indices": 26,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 27,
+      "TEXCOORD_0": 28
+     },
+     "indices": 29,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 30,
+      "TEXCOORD_0": 31
+     },
+     "indices": 32,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 33,
+      "TEXCOORD_0": 34
+     },
+     "indices": 35,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 36
+     },
+     "indices": 37,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 38
+     },
+     "indices": 39,
      "material": 1
     }
    ]
@@ -457,6 +685,174 @@
   {
    "bufferView": 18,
    "componentType": 5126,
+   "count": 24,
+   "type": "VEC3",
+   "min": [
+    4520,
+    0,
+    0
+   ],
+   "max": [
+    4532,
+    2158,
+    70
+   ]
+  },
+  {
+   "bufferView": 19,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 20,
+   "componentType": 5125,
+   "count": 36,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 21,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC3",
+   "min": [
+    6052,
+    -120,
+    0
+   ],
+   "max": [
+    6064,
+    2158,
+    70
+   ]
+  },
+  {
+   "bufferView": 22,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 23,
+   "componentType": 5125,
+   "count": 36,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 24,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC3",
+   "min": [
+    4520,
+    2158,
+    0
+   ],
+   "max": [
+    6064,
+    2170,
+    70
+   ]
+  },
+  {
+   "bufferView": 25,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 26,
+   "componentType": 5125,
+   "count": 36,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 27,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC3",
+   "min": [
+    4440,
+    0,
+    43
+   ],
+   "max": [
+    4520,
+    2170,
+    55
+   ]
+  },
+  {
+   "bufferView": 28,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 29,
+   "componentType": 5125,
+   "count": 36,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 30,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC3",
+   "min": [
+    6064,
+    -120,
+    43
+   ],
+   "max": [
+    6144,
+    2170,
+    55
+   ]
+  },
+  {
+   "bufferView": 31,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 32,
+   "componentType": 5125,
+   "count": 36,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 33,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC3",
+   "min": [
+    4440,
+    2170,
+    43
+   ],
+   "max": [
+    6144,
+    2250,
+    55
+   ]
+  },
+  {
+   "bufferView": 34,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 35,
+   "componentType": 5125,
+   "count": 36,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 36,
+   "componentType": 5126,
    "count": 16,
    "type": "VEC3",
    "min": [
@@ -471,7 +867,29 @@
    ]
   },
   {
-   "bufferView": 19,
+   "bufferView": 37,
+   "componentType": 5125,
+   "count": 96,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 38,
+   "componentType": 5126,
+   "count": 16,
+   "type": "VEC3",
+   "min": [
+    4520,
+    0,
+    -70
+   ],
+   "max": [
+    6064,
+    2170,
+    0
+   ]
+  },
+  {
+   "bufferView": 39,
    "componentType": 5125,
    "count": 96,
    "type": "SCALAR"
@@ -571,17 +989,117 @@
   {
    "buffer": 0,
    "byteOffset": 3644,
+   "byteLength": 288
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 3932,
    "byteLength": 192
   },
   {
    "buffer": 0,
-   "byteOffset": 3836,
+   "byteOffset": 4124,
+   "byteLength": 144
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 4268,
+   "byteLength": 288
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 4556,
+   "byteLength": 192
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 4748,
+   "byteLength": 144
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 4892,
+   "byteLength": 288
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 5180,
+   "byteLength": 192
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 5372,
+   "byteLength": 144
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 5516,
+   "byteLength": 288
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 5804,
+   "byteLength": 192
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 5996,
+   "byteLength": 144
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 6140,
+   "byteLength": 288
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 6428,
+   "byteLength": 192
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 6620,
+   "byteLength": 144
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 6764,
+   "byteLength": 288
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7052,
+   "byteLength": 192
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7244,
+   "byteLength": 144
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7388,
+   "byteLength": 192
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7580,
+   "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7964,
+   "byteLength": 192
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 8156,
    "byteLength": 384
   }
  ],
  "buffers": [
   {
-   "byteLength": 4220,
+   "byteLength": 8540,
    "uri": "model.bin"
   }
  ]
