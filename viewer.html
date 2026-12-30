@@ -196,6 +196,15 @@ function refreshAnimBtn(){
   animBtn.style.left=left+'px';
   animBtn.style.top=top+'px';
 }
+function syncAnimIcon(){
+  if(!animBtn||!animItems.length) return;
+  const playing=!!animSet&&animPlaying;
+  const html=playing?svgPause:svgPlay;
+  if(animBtn.innerHTML!==html){
+    animBtn.innerHTML=html;
+    animBtn.title=playing?'Остановить анимацию':'Запустить анимацию';
+  }
+}
 
 function applyItem(it,t){
   if(it.slide) it.pivot.position.copy(it.basePos).addScaledVector(it.moveVec,t);
