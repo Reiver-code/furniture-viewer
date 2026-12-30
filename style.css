@@ -21,21 +21,26 @@ html,body{margin:0;height:100%}
 #propsPanel{box-sizing:border-box}
 #propsPanel .lay-x{display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
 
-/* плавающая кнопка «Показать все детали» */
-#showAllBtn{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:55;
-    padding:10px 18px;border-radius:999px;border:1px solid #d3d3d9;background:#fff;color:#0b0b0c;
-    font:700 13px sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}
-#showAllBtn:hover{background:#f0f0f3}
 
 /* мобильные экраны: панель свойств на 80% ширины, по центру */
 @media (max-width:640px){
   #propsPanel{width:80% !important;max-width:none !important;left:10% !important;right:auto !important;margin:0 !important}
   #propsPanel h3{overflow-wrap:anywhere}
 }
+/* плавающая кнопка «Показать все детали» */
 #showAllBtn{
-  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
   z-index:60;background:#fff;color:#111;
   font:600 14px/1.2 system-ui,sans-serif;
   padding:12px 22px;border:none;border-radius:999px;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;
 }
+#showAllBtn:hover{background:#f0f0f3}
+
+/* кнопка запуска анимации: иконка слева от селектора режимов */
+#animBtn{position:fixed;z-index:55;width:40px;height:40px;border:none;border-radius:50%;
+    background:rgba(20,23,28,.7);color:#fff;cursor:pointer;
+    display:none;align-items:center;justify-content:center;padding:0;
+    box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#animBtn:hover{background:rgba(20,23,28,.85)}
+#animBtn svg{display:block}

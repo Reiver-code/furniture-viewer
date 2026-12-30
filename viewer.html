@@ -19,8 +19,7 @@
     <div class="row"><span>Материал</span><b id="pMat" style="text-align:right">&mdash;</b></div>
     <div class="row"><span>Позиция</span><b id="pPos" style="text-align:right">&mdash;</b></div>
     <button id="pHide">Скрыть деталь</button>
-    <button id="pShowAll" class="ghost" style="display:none">Показать всё (N)</button>
-</div>
+    </div>
 <script type="module">
 const st=document.getElementById('st');
 const log=t=>{st.style.display='block';st.textContent+=t+'\n';};
@@ -114,6 +113,9 @@ setInterval(() => {
 // ===== Анимация деталей: кнопка =====
 let animItems=[], animPlaying=false, animStart=0, animSet=null, animBtn=null;
 const ANIM_DURATION=700, ANIM_MS_MIN=180, ANIM_MS_MAX=12000;
+const svgPlay='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" fill="#fff"/></svg>';
+const svgPause='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="2.5" width="3.2" height="11" rx="1" fill="#fff"/><rect x="8.8" y="2.5" width="3.2" height="11" rx="1" fill="#fff"/></svg>';
+const modeBtnEl=document.getElementById('modeBtn');
 
 function clearAnim(){
   animItems.forEach(it=>{ try{
@@ -173,8 +175,14 @@ function refreshAnimBtn(){
   if(!animBtn) return;
   if(!animItems.length){ animBtn.style.display='none'; return; }
   animBtn.style.display='flex';
-  animBtn.textContent='Запустить анимацию';
-
+  const playing=!!animSet&&animPlaying;
+  animBtn.innerHTML=playing?svgPause:svgPlay;
+  animBtn.title=playing?'Остановить анимацию':'Запустить анимацию';
+  if(modeBtnEl){
+    const r=modeBtnEl.getBoundingClientRect();
+    animBtn.style.top=(r.top+(r.height-40)/2)+'px';
+    animBtn.style.left=(r.left-48)+'px';
+  }
 }
 
 function applyItem(it,t){
@@ -187,6 +195,7 @@ function toggleAnimationFor(items){
   const opening=!items.some(it=>it.open);
   items.forEach(it=>{ it.from=(it.progress||0); it.open=opening; });
   animSet=items; animPlaying=true; animStart=performance.now();
+  refreshAnimBtn();
   return true;
 }
 function updateAnimation(now){
@@ -204,13 +213,10 @@ function updateAnimation(now){
 
 animBtn=document.createElement('button');
 animBtn.id='animBtn';
-animBtn.textContent='Запустить анимацию';
-Object.assign(animBtn.style,{position:'fixed',bottom:'70px',left:'50%',transform:'translateX(-50%)',
-  zIndex:'9999',padding:'10px 22px',borderRadius:'22px',border:'none',background:'#fff',color:'#222',
-  fontWeight:'600',boxShadow:'0 2px 10px rgba(0,0,0,.35)',display:'none',cursor:'pointer'});
 animBtn.addEventListener('click',()=>{ toggleAnimationFor(animItems); });
 
 document.body.appendChild(animBtn);
+window.addEventListener('resize', refreshAnimBtn);
 
 
 </script>
