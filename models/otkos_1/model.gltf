@@ -146,7 +146,7 @@
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
-    "matName": "Цвет FF0000"
+    "matName": "Цвет FFFFFF"
    }
   }
  ],
@@ -256,12 +256,12 @@
     "roughnessFactor": 0.8,
     "baseColorFactor": [
      1,
-     0,
-     0,
+     1,
+     1,
      1
     ]
    },
-   "name": "Цвет FF0000",
+   "name": "Цвет FFFFFF",
    "extras": {
     "kk": "color"
    },
