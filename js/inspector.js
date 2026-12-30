@@ -116,7 +116,11 @@ renderer.domElement.addEventListener('pointerup', e => {
         } else {                                            // ПКМ по фону — показать всё
             showAllNow();
         }
-    } else if (hits.length) pSelect(hits[0].object);        // ЛКМ — выделить
+        } else if (hits.length) {                               // ЛКМ — выделить / снять выделение
+        if (pSelected && pSelected.meshes[0] === hits[0].object) pDeselect();
+        else pSelect(hits[0].object);
+    } else pDeselect();
+        // ЛКМ — выделить
     else pDeselect();
 });
 window.addEventListener('keydown', e => { if (e.key === 'Escape') pDeselect(); });
