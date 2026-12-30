@@ -11,7 +11,6 @@ const P = {
     mat:   document.getElementById('pMat'),
     pos:   document.getElementById('pPos'),
     hide:  document.getElementById('pHide'),
-    showAll: document.getElementById('pShowAll'),
     close: document.getElementById('pClose')
 };
 const pRaycaster = new THREE.Raycaster();
@@ -72,18 +71,17 @@ function pSelect(mesh) {
     pHighlight(pSelected);
     P.panel.style.display = 'block';
     pSelTime = Date.now();
-    updateShowAllBtn();
-    
 }
 function pDeselect() {
     pRemoveOverlays();
     pSelected = null;
     P.panel.style.display = 'none';
-    updateShowAllBtn();
 }
-function updateShowAllBtn() {
-    P.showAll.style.display = hiddenParts.size ? 'block' : 'none';
-    P.showAll.textContent = 'Показать всё (' + hiddenParts.size + ')';
+function showAllNow() {                  // возврат всех деталей (кнопка из окна удалена — вызывается плавающей кнопкой и ПКМ по фону)
+    if (Date.now() - pSelTime < 400) return;   // фантомный тап сразу после выделения
+    hiddenParts.clear();
+    const root = window.KK.current || scene;
+    root.traverse(o => { if (o.isMesh && !o.userData.wire) o.visible = true; });
 }
 P.close.onclick = pDeselect;
 P.hide.onclick = () => {
@@ -91,12 +89,6 @@ P.hide.onclick = () => {
     if (Date.now() - pSelTime < 400) return;   // фантомный клик сразу после выделения
     pSelected.meshes.forEach(m => { hiddenParts.add(m.uuid); m.visible = false; });
     pDeselect();
-};
-P.showAll.onclick = () => {
-     if (Date.now() - pSelTime < 400) return;
-    hiddenParts.clear();
-    const root = window.KK.current || scene;
-    root.traverse(o => { if (o.isMesh && !o.userData.wire) o.visible = true; });
 };
 
 // ПКМ в браузере открывает меню — глушим на канвасе
@@ -121,9 +113,8 @@ renderer.domElement.addEventListener('pointerup', e => {
             hits[0].object.visible = false;
             hiddenParts.add(hits[0].object.uuid);
             if (pSelected && pSelected.meshes[0] === hits[0].object) pDeselect();
-            updateShowAllBtn();
         } else {                                            // ПКМ по фону — показать всё
-            P.showAll.onclick();
+            showAllNow();
         }
     } else if (hits.length) pSelect(hits[0].object);        // ЛКМ — выделить
     else pDeselect();
@@ -132,8 +123,8 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape') pDeselect(); }
 window.KK.inspector = {
     select: pSelect, deselect: pDeselect,
     hiddenParts: hiddenParts,
-    onMeshHidden(mesh){ if (pSelected && pSelected.meshes[0] === mesh) pDeselect(); updateShowAllBtn(); },
-    showAll(){ P.showAll.onclick(); }
+    onMeshHidden(mesh){ if (pSelected && pSelected.meshes[0] === mesh) pDeselect(); },
+    showAll(){ showAllNow(); }
 };
 
 });
