@@ -56,7 +56,10 @@ if(!mid){
   document.title=label+' — вьюер';
   new GLTFLoader().load('models/'+encodeURIComponent(mid)+'/model.gltf',
     g=>{
-      const nm=(g.scene&&g.scene.extras&&g.scene.extras.modelName);
+      // extras не попадают в g.scene (GLTFLoader их не копирует) — читаем сырой JSON
+      const sj=(g.parser&&g.parser.json&&g.parser.json.scenes&&g.parser.json.scenes[0])||null;
+      const nm=(sj&&sj.extras&&sj.extras.modelName)
+             ||(g.scene&&g.scene.extras&&g.scene.extras.modelName)||null;
       if(nm){ hname.textContent=nm; document.title=nm+' — вьюер'; }
       g.scene.traverse(o=>{if(o.isMesh&&o.material){
         if(o.material.opacity===undefined)o.material.opacity=1;
