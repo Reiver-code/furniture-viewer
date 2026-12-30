@@ -20,7 +20,8 @@
     10,
     11,
     12,
-    13
+    13,
+    14
    ],
    "extras": {
     "kkVersion": 1,
@@ -293,6 +294,18 @@
     "animIdx": -1,
     "matName": "Вспомогательный материал"
    }
+  },
+  {
+   "name": "Параллельная линия",
+   "mesh": 14,
+   "extras": {
+    "kind": "body",
+    "part": "Параллельная линия",
+    "blockIdx": -1,
+    "blockName": "Блок -1",
+    "animIdx": -1,
+    "matName": "Цвет 0000-1"
+   }
   }
  ],
  "meshes": [
@@ -461,6 +474,17 @@
      "material": 1
     }
    ]
+  },
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 40
+     },
+     "indices": 41,
+     "material": 2
+    }
+   ]
   }
  ],
  "materials": [
@@ -490,6 +514,23 @@
     ]
    },
    "name": "Вспомогательный материал",
+   "extras": {
+    "kk": "color"
+   },
+   "doubleSided": true
+  },
+  {
+   "pbrMetallicRoughness": {
+    "metallicFactor": 0,
+    "roughnessFactor": 0.8,
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "name": "Цвет 0000-1",
    "extras": {
     "kk": "color"
    },
@@ -688,12 +729,12 @@
    "count": 24,
    "type": "VEC3",
    "min": [
-    4520,
+    2839.674072265625,
     0,
     0
    ],
    "max": [
-    4532,
+    2851.674072265625,
     2158,
     70
    ]
@@ -716,12 +757,12 @@
    "count": 24,
    "type": "VEC3",
    "min": [
-    6052,
+    4371.673828125,
     -120,
     0
    ],
    "max": [
-    6064,
+    4383.673828125,
     2158,
     70
    ]
@@ -744,12 +785,12 @@
    "count": 24,
    "type": "VEC3",
    "min": [
-    4520,
+    2839.674072265625,
     2158,
     0
    ],
    "max": [
-    6064,
+    4383.673828125,
     2170,
     70
    ]
@@ -772,12 +813,12 @@
    "count": 24,
    "type": "VEC3",
    "min": [
-    4440,
+    2759.674072265625,
     0,
     43
    ],
    "max": [
-    4520,
+    2839.674072265625,
     2170,
     55
    ]
@@ -800,12 +841,12 @@
    "count": 24,
    "type": "VEC3",
    "min": [
-    6064,
+    4383.673828125,
     -120,
     43
    ],
    "max": [
-    6144,
+    4463.673828125,
     2170,
     55
    ]
@@ -828,12 +869,12 @@
    "count": 24,
    "type": "VEC3",
    "min": [
-    4440,
+    2759.674072265625,
     2170,
     43
    ],
    "max": [
-    6144,
+    4463.673828125,
     2250,
     55
    ]
@@ -878,12 +919,12 @@
    "count": 16,
    "type": "VEC3",
    "min": [
-    4520,
+    2839.674072265625,
     0,
     -70
    ],
    "max": [
-    6064,
+    4383.673828125,
     2170,
     0
    ]
@@ -892,6 +933,28 @@
    "bufferView": 39,
    "componentType": 5125,
    "count": 96,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 40,
+   "componentType": 5126,
+   "count": 1,
+   "type": "VEC3",
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "bufferView": 41,
+   "componentType": 5125,
+   "count": 36,
    "type": "SCALAR"
   }
  ],
@@ -1095,11 +1158,21 @@
    "buffer": 0,
    "byteOffset": 8156,
    "byteLength": 384
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 8540,
+   "byteLength": 12
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 8552,
+   "byteLength": 144
   }
  ],
  "buffers": [
   {
-   "byteLength": 8540,
+   "byteLength": 8696,
    "uri": "model.bin"
   }
  ]
