@@ -8771,28 +8771,28 @@
    }
   },
   {
-   "name": "Профиль",
+   "name": "мармиты",
    "mesh": 275,
    "extras": {
     "kind": "profile",
-    "part": "Профиль",
+    "part": "мармиты",
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
-    "matName": "Цвет CC99FF",
+    "matName": "Цвет FF6600",
     "artpose": "56"
    }
   },
   {
-   "name": "Профиль",
+   "name": "мармиты",
    "mesh": 276,
    "extras": {
     "kind": "profile",
-    "part": "Профиль",
+    "part": "мармиты",
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
-    "matName": "Цвет CC99FF",
+    "matName": "Цвет FF6600",
     "artpose": "56"
    }
   }
@@ -11937,13 +11937,13 @@
     "metallicFactor": 0,
     "roughnessFactor": 0.8,
     "baseColorFactor": [
-     0.8,
-     0.6,
      1,
+     0.4,
+     0,
      1
     ]
    },
-   "name": "Цвет CC99FF",
+   "name": "Цвет FF6600",
    "extras": {
     "kk": "color"
    },
