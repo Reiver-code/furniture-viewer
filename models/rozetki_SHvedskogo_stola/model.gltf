@@ -8779,7 +8779,7 @@
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
-    "matName": "Цвет 00FF00",
+    "matName": "Цвет CC99FF",
     "artpose": "56"
    }
   },
@@ -8792,7 +8792,7 @@
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
-    "matName": "Цвет 00FF00",
+    "matName": "Цвет CC99FF",
     "artpose": "56"
    }
   }
@@ -11937,13 +11937,13 @@
     "metallicFactor": 0,
     "roughnessFactor": 0.8,
     "baseColorFactor": [
-     0,
+     0.8,
+     0.6,
      1,
-     0,
      1
     ]
    },
-   "name": "Цвет 00FF00",
+   "name": "Цвет CC99FF",
    "extras": {
     "kk": "color"
    },
