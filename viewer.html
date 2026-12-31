@@ -152,9 +152,20 @@ function setupAnimation(){
     const durMs=Math.min(ANIM_MS_MAX,Math.max(ANIM_MS_MIN,((row.d>0)?row.d:1)*1000));
     if(row.t==='slide')
       animItems.push({animIdx:+k,pivot,meshes,slide:true,moveVec:axisVec.clone(),basePos:pivot.position.clone(),durMs,progress:0,open:false});
-    else
-      animItems.push({animIdx:+k,pivot,meshes,slide:false,axis,angleRad:(row.a||90)*Math.PI/180,baseQuat:pivot.quaternion.clone(),durMs,progress:0,open:false});
-  });
+        else{
+      // смещение: в плоскости фасада, от оси вращения к свободному краю
+      let offDir=null, offVal=0;
+      if(row.s){
+        cur.updateMatrixWorld(true);
+        const box=new THREE.Box3(); meshes.forEach(m=>box.expandByObject(m));
+        const c=cur.worldToLocal(box.getCenter(new THREE.Vector3()));
+        const rel=c.sub(p1);
+        const perp=rel.sub(axis.clone().multiplyScalar(rel.dot(axis)));
+        if(perp.lengthSq()>1e-6){ offDir=perp.normalize(); offVal=row.s; }
+      }
+      animItems.push({animIdx:+k,pivot,meshes,slide:false,axis,angleRad:(row.a||90)*Math.PI/180,baseQuat:pivot.quaternion.clone(),basePos:pivot.position.clone(),offDir,offVal,durMs,progress:0,open:false});
+    }
+
   if(!animItems.length){
     const toC=[]; cur.traverse(o=>{ if(o.userData&&o.userData.anim===true&&(o.userData.type==='rotate'||o.userData.type==='slide')) toC.push(o); });
     toC.forEach((mesh,i)=>{
@@ -204,9 +215,13 @@ function syncAnimIcon(){
 
 function applyItem(it,t){
   if(it.slide) it.pivot.position.copy(it.basePos).addScaledVector(it.moveVec,t);
-  else{ const q=new THREE.Quaternion().setFromAxisAngle(it.axis,it.angleRad*t);
-    it.pivot.quaternion.copy(it.baseQuat).multiply(q); }
+  else{
+    const q=new THREE.Quaternion().setFromAxisAngle(it.axis,it.angleRad*t);
+    it.pivot.quaternion.copy(it.baseQuat).multiply(q);
+    if(it.offDir) it.pivot.position.copy(it.basePos).addScaledVector(it.offDir,it.offVal*t);
+  }
 }
+
 function toggleAnimationFor(items){
   if(!items||!items.length) return false;
   const opening=!items.some(it=>it.open);
