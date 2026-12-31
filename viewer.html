@@ -165,7 +165,7 @@ function setupAnimation(){
       }
       animItems.push({animIdx:+k,pivot,meshes,slide:false,axis,angleRad:(row.a||90)*Math.PI/180,baseQuat:pivot.quaternion.clone(),basePos:pivot.position.clone(),offDir,offVal,durMs,progress:0,open:false});
     }
-
+});
   if(!animItems.length){
     const toC=[]; cur.traverse(o=>{ if(o.userData&&o.userData.anim===true&&(o.userData.type==='rotate'||o.userData.type==='slide')) toC.push(o); });
     toC.forEach((mesh,i)=>{
