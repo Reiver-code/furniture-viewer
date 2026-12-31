@@ -8771,15 +8771,15 @@
    }
   },
   {
-   "name": "мармиты",
+   "name": "мармит 1",
    "mesh": 275,
    "extras": {
     "kind": "profile",
-    "part": "мармиты",
+    "part": "мармит 1",
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
-    "matName": "Цвет FF6600",
+    "matName": "Вспомогательный материал белый",
     "artpose": "56"
    }
   },
@@ -8792,7 +8792,7 @@
     "blockIdx": -1,
     "blockName": "Блок -1",
     "animIdx": -1,
-    "matName": "Цвет FF6600",
+    "matName": "Вспомогательный материал белый",
     "artpose": "56"
    }
   }
@@ -11937,13 +11937,13 @@
     "metallicFactor": 0,
     "roughnessFactor": 0.8,
     "baseColorFactor": [
-     1,
-     0.4,
      0,
+     1,
+     1,
      1
     ]
    },
-   "name": "Цвет FF6600",
+   "name": "Вспомогательный материал белый",
    "extras": {
     "kk": "color"
    },
