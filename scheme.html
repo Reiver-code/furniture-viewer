@@ -28,7 +28,8 @@ body{ display:flex; flex-direction:column; overflow:hidden }
 .ctl button{ cursor:pointer } .ctl button:hover, .ctl select:hover{ border-color:var(--line2) }
 .ctl button[aria-pressed="true"]{ background:#f0f0f3; border-color:var(--gold); color:var(--gold); font-weight:700 }
 .ctl label{ display:flex; align-items:center; gap:7px; font-size:13px; color:var(--muted) }
-.ctl input[type=range]{ width:112px; accent-color:var(--gold) }
+.ctl input[type=range]{ width:112px; accent-color:var(--gold); padding:0; border:0; background:none }
+
 .ctl select{ max-width:230px }
 .srch{ display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted) }
 .srch input{ width:200px }
