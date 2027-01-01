@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Схема сборки</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2b2f36;font:14px/1.4 system-ui,sans-serif}
+canvas{display:block}
+#hdr{position:fixed;top:10px;left:12px;z-index:50;color:#cfd4da;background:rgba(20,23,28,.78);
+     padding:10px 14px;border-radius:10px;max-width:340px}
+#hdr b{font-weight:600;display:block;margin-bottom:8px;color:#fff;white-space:nowrap;
+       overflow:hidden;text-overflow:ellipsis}
+#hdr label{display:block;color:#8b93a0;font-size:12px;margin:8px 0 3px}
+#selBlock{width:100%;box-sizing:border-box;background:#1b1f25;color:#e8ebef;border:1px solid #3a4048;
+          border-radius:6px;padding:6px 8px;font:13px system-ui,sans-serif;outline:none}
+#expRow{display:flex;align-items:center;gap:8px;margin-top:2px}
+#exp{-webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:2px;background:#3a4048;outline:none}
+#exp::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+                           background:#4a90d9;cursor:pointer}
+#exp::-moz-range-thumb{width:14px;height:14px;border:none;border-radius:50%;background:#4a90d9;cursor:pointer}
+#expVal{min-width:44px;text-align:right;color:#cfd4da;font-variant-numeric:tabular-nums}
+#hint{color:#8b93a0;font-size:11px;margin-top:8px;line-height:1.45}
+#backBtn{position:fixed;top:10px;right:12px;z-index:50;background:#fff;color:#111;border:none;
+         border-radius:999px;padding:10px 18px;font:600 13px system-ui,sans-serif;cursor:pointer;
+         box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#info{position:fixed;left:12px;bottom:12px;z-index:50;display:none;color:#e8ebef;
+      background:rgba(20,23,28,.85);border-radius:10px;padding:12px 16px;max-width:340px}
+#info h3{margin:0 0 8px;font-size:15px;color:#fff}
+#info .row{display:flex;justify-content:space-between;gap:16px;padding:2px 0}
+#info .row span{color:#8b93a0;white-space:nowrap}
+#info .row b{font-weight:500;text-align:right;word-break:break-word}
+#msg{position:fixed;inset:0;display:none;z-index:100;color:#ffb4b4;background:#2b2f36;
+     padding:40px;font:14px/1.6 system-ui,sans-serif;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="hdr">
+  <b id="hname">Схема сборки</b>
+  <label for="selBlock">Блок (сборочная единица)</label>
+  <select id="selBlock" disabled><option>—</option></select>
+  <label for="exp">Разлёт</label>
+  <div id="expRow"><input type="range" id="exp" min="0" max="220" step="1" value="100" disabled>
+    <span id="expVal">100%</span></div>
+  <div id="hint">Клик — сведения о детали, двойной клик — приблизить деталь, Esc — снять выделение.</div>
+</div>
+<button id="backBtn">К модели</button>
+<div id="info"></div>
+<div id="msg"></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const msgBox=document.getElementById('msg');
+const log=t=>{msgBox.style.display='block';msgBox.textContent+=t+'\n';};
+window.onerror=(m,s,l,c,e)=>{log('ОШИБКА: '+m+(e&&e.message?' / '+e.message:''));};
+
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x2b2f36);
+const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,10,200000);
+const ren=new THREE.WebGLRenderer({antialias:true});
+ren.setSize(innerWidth,innerHeight); document.body.appendChild(ren.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,2));
+const dl=new THREE.DirectionalLight(0xffffff,1.5); dl.position.set(2000,4000,3000); scene.add(dl);
+const ctl=new OrbitControls(cam,ren.domElement); ctl.enableDamping=true;
+(function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam);})();
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+  ren.setSize(innerWidth,innerHeight);});
+
+// параметры разлёта — как в референсе
+const EXP_GAIN=1.15;   // насколько «раздувается» сборка на 100 %
+const EXP_MIN=0.028;   // минимальный сдвиг детали у центра, доля габарита
+
+let ITEMS=[], BLOCKS={}, blockId=-2, selected=null;
+const selBlock=document.getElementById('selBlock');
+const expSl=document.getElementById('exp'), expVal=document.getElementById('expVal');
+const infoBox=document.getElementById('info'), hname=document.getElementById('hname');
+const backBtn=document.getElementById('backBtn');
+document.getElementById('backBtn').addEventListener('click',()=>{
+  const mid=new URLSearchParams(location.search).get('m');
+  location.href='viewer.html'+(mid?('?m='+encodeURIComponent(mid)):'');
+});
+
+function fitTo(box){
+  const c=box.getCenter(new THREE.Vector3()), s=box.getSize(new THREE.Vector3());
+  const r=Math.max(s.x,s.y,s.z,100);
+  cam.near=r/500; cam.far=r*60; cam.updateProjectionMatrix();
+  cam.position.copy(c).add(new THREE.Vector3(1,0.7,1).normalize().multiplyScalar(r*2.2));
+  ctl.target.copy(c); cam.lookAt(c);
+}
+
+function fmt(n){return (Math.round(n*10)/10).toLocaleString('ru-RU');}
+
+function showInfo(it){
+  selected=it; infoBox.style.display='block';
+  const s=it.size, u=it.userData;
+  infoBox.innerHTML='<h3>'+(u.part||'деталь')+'</h3>'
+    +'<div class="row"><span>Размеры</span><b>'+fmt(s.x)+' × '+fmt(s.y)+' × '+fmt(s.z)+' мм</b></div>'
+    +'<div class="row"><span>Материал</span><b>'+(u.matName||'—')+'</b></div>'
+    +'<div class="row"><span>Блок</span><b>'+(u.blockName||('Блок '+blockId))+'</b></div>';
+  ITEMS.forEach(x=>{x.mesh.material.emissive.setHex(x===it?0x224466:0x000000);});
+}
+function clearInfo(){
+  selected=null; infoBox.style.display='none';
+  ITEMS.forEach(x=>{x.mesh.material.emissive.setHex(0x000000);});
+}
+addEventListener('keydown',e=>{if(e.key==='Escape')clearInfo();});
+
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
+function pick(ev){
+  const r=ren.domElement.getBoundingClientRect();
+  ptr.x=((ev.clientX-r.left)/r.width)*2-1; ptr.y=-((ev.clientY-r.top)/r.height)*2+1;
+  ray.setFromCamera(ptr,cam);
+  const hit=ray.intersectObjects(ITEMS.map(i=>i.mesh),false)[0];
+  return hit?ITEMS.find(i=>i.mesh===hit.object):null;
+}
+ren.domElement.addEventListener('click',ev=>{
+  const it=pick(ev); if(it) showInfo(it); else clearInfo();
+});
+ren.domElement.addEventListener('dblclick',ev=>{
+  const it=pick(ev); if(it) fitTo(new THREE.Box3().setFromObject(it.mesh));
+});
+
+// цвет по материалу: одинаковый материал — одинаковый цвет
+function matColor(name){
+  let h=0; for(let i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0;
+  return new THREE.Color().setHSL((h%360)/360,0.42,0.60);
+}
+
+function explode(k){
+  if(!ITEMS.length) return;
+  const cb=new THREE.Box3();
+  ITEMS.forEach(it=>cb.expandByPoint(it.center));      // центр — по центрам деталей
+  if(cb.isEmpty()) return;
+  const C=cb.getCenter(new THREE.Vector3());
+  const minSep=cb.getSize(new THREE.Vector3()).length()*EXP_MIN*k;
+  ITEMS.forEach(it=>{
+    const off=it.center.clone().sub(C).multiplyScalar(EXP_GAIN*k);
+    // деталь в центре осталась бы на месте и утонула в соседях — выводим наружу
+    if(off.lengthSq()<1e-12) off.set(1,0,0).multiplyScalar(minSep);
+    else if(off.length()<minSep) off.setLength(minSep);
+    it.mesh.position.copy(it.basePos).add(off);
+  });
+}
+function reExplode(){
+  const k=+expSl.value/100; expVal.textContent=expSl.value+'%';
+  explode(k);
+}
+
+function build(meshes){
+  // плоская структура: мешы вынимаем из иерархии с мировыми трансформами
+  const root=new THREE.Group(); scene.add(root);
+  ITEMS=meshes.map(m=>{
+    m.updateWorldMatrix(true,false);
+    const p=new THREE.Vector3(), q=new THREE.Quaternion(), s=new THREE.Vector3();
+    m.matrixWorld.decompose(p,q,s);
+    if(m.parent) m.parent.remove(m);
+    root.add(m); m.position.copy(p); m.quaternion.copy(q); m.scale.copy(s);
+    if(!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+    m.material=new THREE.MeshLambertMaterial({color:matColor(m.userData.matName||''),flatShading:true});
+    const eg=new THREE.EdgesGeometry(m.geometry,30);
+    m.add(new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:0x11151a})));
+    const box=new THREE.Box3().setFromObject(m);
+    return {mesh:m,center:box.getCenter(new THREE.Vector3()),size:box.getSize(new THREE.Vector3()),
+            basePos:p.clone(),userData:m.userData||{}};
+  });
+  explode(+expSl.value/100);
+  const bb=new THREE.Box3();
+  ITEMS.forEach(it=>bb.expandByObject(it.mesh));
+  fitTo(bb);
+}
+
+const mid=new URLSearchParams(location.search).get('m');
+if(!mid){
+  log('Модель не указана: добавьте ?m=<id> к адресу страницы.');
+} else {
+  new GLTFLoader().load('models/'+encodeURIComponent(mid)+'/model.gltf',
+    g=>{
+      const sj=(g.parser&&g.parser.json&&g.parser.json.scenes&&g.parser.json.scenes[0])||null;
+      const nm=(sj&&sj.extras&&sj.extras.modelName)||null;
+      if(nm){hname.textContent=nm; document.title=nm+' — схема сборки';}
+
+      // собираем блоки из данных модели, «Прочее» (−1) не участвует
+      g.scene.updateMatrixWorld(true);
+      const meshes=[];
+      g.scene.traverse(o=>{if(o.isMesh&&o.userData&&o.userData.blockIdx!==undefined)meshes.push(o);});
+      meshes.forEach(m=>{
+        const bi=+m.userData.blockIdx;
+        if(bi<0) return;                       // «Прочее» не попадает в схему
+        if(!BLOCKS[bi]) BLOCKS[bi]={name:m.userData.blockName||('Блок '+bi),list:[]};
+        BLOCKS[bi].list.push(m);
+      });
+      const keys=Object.keys(BLOCKS).map(Number).sort((a,b)=>a-b);
+      if(!keys.length){
+        log('В модели нет блоков для схемы сборки. Пометите детали блоками в Базисе.');
+        return;
+      }
+      keys.forEach(k=>{
+        const o=document.createElement('option');
+        o.value=k; o.textContent=BLOCKS[k].name+' ('+BLOCKS[k].list.length+')';
+        selBlock.appendChild(o);
+      });
+      selBlock.disabled=false; expSl.disabled=false;
+      selBlock.addEventListener('change',()=>build(BLOCKS[+selBlock.value].list));
+      expSl.addEventListener('input',reExplode);
+      build(BLOCKS[keys[0]].list);           // референс: сразу первый модуль
+    },
+    undefined,
+    e=>{
+      let msg;
+      if(e instanceof ProgressEvent){
+        const t=e.target||{};
+        msg='сбой запроса: '+(t.responseURL||'URL неизвестен')+(t.status?' (HTTP '+t.status+')':'');
+      } else msg=(e&&e.message)||String(e);
+      log('ОШИБКА ЗАГРУЗКИ: '+msg);
+    });
+}
+</script>
+</body>
+</html>
