@@ -273,9 +273,17 @@ function buildBlock(bi){
     root.add(m); m.position.copy(p); m.quaternion.copy(q); m.scale.copy(s);
     m.visible = true;
     if(!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
-    const col = matColor(m.userData.matName);
-    m.material = new THREE.MeshLambertMaterial({color: col, flatShading: true});
-    const lum = 0.2126 * col.r + 0.7152 * col.g + 0.0722 * col.b;
+        const orig = m.material;
+    if(orig && orig.map){
+      const mat = orig.clone();
+      mat.flatShading = true;
+      m.material = mat;
+    }else{
+      const col = matColor(m.userData.matName);
+      m.material = new THREE.MeshLambertMaterial({color: col, flatShading: true});
+    }
+    const lum = 0.45;
+
     const eg = new THREE.EdgesGeometry(m.geometry, 30);
     m.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({color: lum > 0.45 ? 0x2a2a2e : 0xd8d8d8})));
     const box = new THREE.Box3().setFromObject(m);
