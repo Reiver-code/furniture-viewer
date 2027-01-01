@@ -289,15 +289,19 @@ function buildBlock(bi){
       const col = matColor(m.userData.matName);
       m.material = new THREE.MeshLambertMaterial({color: col, flatShading: true});
     }
-        const eg = new THREE.EdgesGeometry(m.geometry, 30);
-    m.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({color: 0x2a2a2e})));
+        if(!m.userData.edge){
+      const eg = new THREE.EdgesGeometry(m.geometry, 30);
+      m.userData.edge = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({color: 0x2a2a2e}));
+      m.add(m.userData.edge);
+    }
 
-    const box = new THREE.Box3().setFromObject(m);
+
+        const box = new THREE.Box3().setFromObject(m);
     ITEMS.push({mesh: m, center: box.getCenter(new THREE.Vector3()),
-      size: box.getSize(new THREE.Vector3()), baseP: p.clone(), fast: isFast(m.userData || {}),
+      size: box.getSize(new THREE.Vector3()), baseP: m.userData.baseP.clone(), fast: isFast(m.userData || {}),
       name: (m.userData && (m.userData.part || m.userData.name)) || 'деталь',
       matName: (m.userData && m.userData.matName) || ''});
-  });
+
   ITEMS.forEach(it => (it.fast ? fast : panels).push(it));
   // крепёж: хозяин — панель с максимальным пересечением габаритов
   fast.forEach(f => {
