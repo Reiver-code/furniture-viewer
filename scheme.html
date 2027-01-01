@@ -282,10 +282,9 @@ function buildBlock(bi){
       const col = matColor(m.userData.matName);
       m.material = new THREE.MeshLambertMaterial({color: col, flatShading: true});
     }
-    const lum = 0.45;
+        const eg = new THREE.EdgesGeometry(m.geometry, 30);
+    m.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({color: 0x2a2a2e})));
 
-    const eg = new THREE.EdgesGeometry(m.geometry, 30);
-    m.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({color: lum > 0.45 ? 0x2a2a2e : 0xd8d8d8})));
     const box = new THREE.Box3().setFromObject(m);
     ITEMS.push({mesh: m, center: box.getCenter(new THREE.Vector3()),
       size: box.getSize(new THREE.Vector3()), baseP: p.clone(), fast: isFast(m.userData || {}),
