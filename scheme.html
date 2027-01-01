@@ -608,20 +608,23 @@ if(MID){
             g.parser.json.scenes[0].extras && g.parser.json.scenes[0].extras.modelName) || '';
           ID('hTitle').textContent = 'Схема сборки — ' + (BLOCKS[flagged[0].i].name || '');
           if(nm) ID('hSub').textContent = 'Модель: ' + nm;
-                    Object.keys(BLOCKS).map(Number).sort((a, b) => a - b).forEach(bi => {
+          Object.keys(BLOCKS).map(Number).sort((a, b) => a - b).forEach(bi => {
             const o = document.createElement('option');
             o.value = bi; o.textContent = BLOCKS[bi].name;
             selBlock.appendChild(o);
           });
-          while(selBlock.options.length && !selBlock.options[0].value) selBlock.remove(0);
+          while(selBlock.options.length && !selBlock.options[0].hasAttribute('value')) selBlock.remove(0);
           selBlock.disabled = false;
+
 
           let startBi = flagged[0].i;
           if(BQ !== null && BLOCKS[+BQ]) startBi = +BQ;
-                    selBlock.addEventListener('change', () => {
+          selBlock.addEventListener('change', () => {
             if(selBlock.value === '' || BLOCKS[+selBlock.value] === undefined) return;
             buildBlock(+selBlock.value);
             refreshOverlay();
+          });
+
           });
 
           selBlock.value = startBi;
