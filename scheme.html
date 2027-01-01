@@ -1,222 +1,829 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Схема сборки</title>
-<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#2b2f36;font:14px/1.4 system-ui,sans-serif}
-canvas{display:block}
-#hdr{position:fixed;top:10px;left:12px;z-index:50;color:#cfd4da;background:rgba(20,23,28,.78);
-     padding:10px 14px;border-radius:10px;max-width:340px}
-#hdr b{font-weight:600;display:block;margin-bottom:8px;color:#fff;white-space:nowrap;
-       overflow:hidden;text-overflow:ellipsis}
-#hdr label{display:block;color:#8b93a0;font-size:12px;margin:8px 0 3px}
-#selBlock{width:100%;box-sizing:border-box;background:#1b1f25;color:#e8ebef;border:1px solid #3a4048;
-          border-radius:6px;padding:6px 8px;font:13px system-ui,sans-serif;outline:none}
-#expRow{display:flex;align-items:center;gap:8px;margin-top:2px}
-#exp{-webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:2px;background:#3a4048;outline:none}
-#exp::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
-                           background:#4a90d9;cursor:pointer}
-#exp::-moz-range-thumb{width:14px;height:14px;border:none;border-radius:50%;background:#4a90d9;cursor:pointer}
-#expVal{min-width:44px;text-align:right;color:#cfd4da;font-variant-numeric:tabular-nums}
-#hint{color:#8b93a0;font-size:11px;margin-top:8px;line-height:1.45}
-#backBtn{position:fixed;top:10px;right:12px;z-index:50;background:#fff;color:#111;border:none;
-         border-radius:999px;padding:10px 18px;font:600 13px system-ui,sans-serif;cursor:pointer;
-         box-shadow:0 4px 14px rgba(0,0,0,.35)}
-#info{position:fixed;left:12px;bottom:12px;z-index:50;display:none;color:#e8ebef;
-      background:rgba(20,23,28,.85);border-radius:10px;padding:12px 16px;max-width:340px}
-#info h3{margin:0 0 8px;font-size:15px;color:#fff}
-#info .row{display:flex;justify-content:space-between;gap:16px;padding:2px 0}
-#info .row span{color:#8b93a0;white-space:nowrap}
-#info .row b{font-weight:500;text-align:right;word-break:break-word}
-#msg{position:fixed;inset:0;display:none;z-index:100;color:#ffb4b4;background:#2b2f36;
-     padding:40px;font:14px/1.6 system-ui,sans-serif;white-space:pre-wrap}
+/* ================================================================
+   СХЕМА СБОРКИ — страница «взорванного» вида модуля.
+   Данные: model.gltf + units.json из папки модели (рядом с viewer.html).
+   Рисунок: WebGL (заливка + рёбра), разметка (позиции, размеры) —
+   SVG поверх канвы, векторная при печати.
+   ================================================================ */
+:root{
+  --paper:#f0f0f3; --ink:#2a2a2e; --line:#d3d3d9; --line2:#b9b9c1;
+  --muted:#6b6b73; --bg:#f0f0f3; --accent:#c0392b;
+}
+*{ box-sizing:border-box }
+html,body{ margin:0; height:100%; background:var(--bg); color:var(--ink);
+  font-family:'Manrope',system-ui,Arial,sans-serif }
+body{ display:flex; flex-direction:column; overflow:hidden }
+
+/* ---------- верхняя панель ---------- */
+#bar{ flex:0 0 auto; position:relative; z-index:35; background:#fff; border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:14px; padding:9px 14px; flex-wrap:wrap }
+#bar .ttl{ display:flex; flex-direction:column; line-height:1.25; margin-right:auto; min-width:0 }
+#bar .ttl b{ font-weight:600; font-size:16px; letter-spacing:.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#bar .ttl span{ font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.lnk{ display:inline-flex; align-items:center; gap:6px; text-decoration:none; color:var(--ink);
+  border:1px solid var(--line); border-radius:8px; padding:6px 11px; font-size:13.5px; background:#fff; white-space:nowrap }
+.lnk:hover{ background:#f0f0f3; border-color:var(--line2) }
+.ctl{ display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.ctl button, .ctl select, .ctl input[type=search]{ font-family:'Manrope',sans-serif; font-size:13px; color:var(--ink);
+  background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 10px; cursor:pointer }
+.ctl button:hover, .ctl select:hover{ border-color:var(--line2) }
+.ctl button, .lnk{ touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+.ctl button[aria-pressed="true"]{ background:#f0f0f3; border-color:var(--ink); font-weight:700 }
+.ctl label{ display:flex; align-items:center; gap:7px; font-size:13px; color:var(--muted); white-space:nowrap }
+.ctl input[type=range]{ width:112px; accent-color:var(--ink) }
+.ctl select{ max-width:230px }
+.ctl input[type=search]{ cursor:text; width:150px }
+
+/* ---------- рабочая область ---------- */
+main{ flex:1 1 auto; display:flex; min-height:0 }
+#stage{ flex:1 1 auto; position:relative; background:var(--paper); min-width:0 }
+#stage canvas{ position:absolute; inset:0; width:100%; height:100%; display:block }
+#ovl{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; font-family:'Manrope',sans-serif }
+#ovl .bal{ pointer-events:auto; cursor:pointer }
+
+#note{ position:absolute; left:14px; bottom:12px; font-size:11.5px; color:var(--muted);
+  background:rgba(240,240,243,.85); padding:4px 9px; border-radius:6px; pointer-events:none; max-width:70% }
+
+/* ---------- панель режима «Обзор детали» ---------- */
+#dvBar{ position:absolute; left:14px; top:12px; z-index:8; display:flex; align-items:center;
+  gap:10px; background:rgba(240,240,243,.94); border:1px solid var(--line2);
+  border-radius:9px; padding:5px 9px; box-shadow:0 4px 14px rgba(42,42,46,.10) }
+#dvBar b{ font-weight:600; font-size:12.5px; letter-spacing:.2px; white-space:nowrap }
+#dvBar span{ font-size:12px; color:var(--muted); max-width:360px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#dvBar button{ appearance:none; border:1px solid var(--line2); background:#fff; color:var(--ink);
+  font:inherit; font-size:11.5px; padding:3px 10px; border-radius:7px; cursor:pointer }
+#dvBar button:hover{ background:var(--line) }
+#dvBar[hidden]{ display:none }
+
+#load{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:10px; background:var(--paper); z-index:5; font-size:14px; color:var(--muted) }
+#load.hide{ display:none }
+#load b{ font-weight:600; font-size:17px; color:var(--ink) }
+#load .err{ color:var(--accent); max-width:70%; text-align:center }
+.spin{ width:34px; height:34px; border:3px solid var(--line); border-top-color:var(--ink);
+  border-radius:50%; animation:sp 1s linear infinite }
+@keyframes sp{ to{ transform:rotate(360deg) } }
+
+/* ---------- спецификация ---------- */
+#spec{ flex:0 0 352px; overflow:auto; background:#fff; border-left:1px solid var(--line);
+  padding:12px 14px 40px }
+#spec h2{ font-weight:600; font-size:13.5px; margin:14px 0 7px; letter-spacing:.04em;
+  text-transform:uppercase; color:var(--ink) }
+#spec h2:first-child{ margin-top:2px }
+#spec .kv{ display:grid; grid-template-columns:auto 1fr; gap:2px 10px; font-size:12.5px }
+#spec .kv dt{ color:var(--muted); white-space:nowrap }
+#spec .kv dd{ margin:0; text-align:right }
+table.sp{ border-collapse:collapse; width:100%; font-size:12.2px; line-height:1.3 }
+table.sp th{ text-align:left; font-weight:700; color:var(--muted); font-size:11px;
+  text-transform:uppercase; letter-spacing:.03em; border-bottom:1px solid var(--line); padding:3px 4px }
+table.sp td{ border-bottom:1px solid #ebebef; padding:3px 4px; vertical-align:top }
+table.sp tr.row{ cursor:pointer }
+table.sp tr.row:hover td{ background:#f0f0f3 }
+table.sp tr.row.on td{ background:#f0f0f3 }
+table.sp td.n{ width:26px; text-align:center; font-weight:600; white-space:nowrap }
+table.sp td.q, table.sp th.q{ width:34px; text-align:right; white-space:nowrap }
+table.sp td.d{ width:104px; white-space:nowrap; font-variant-numeric:tabular-nums; color:#3a3a3f }
+table.sp .mt{ display:block; color:var(--muted); font-size:11px }
+.sw{ display:inline-block; width:9px; height:9px; border-radius:2px; border:1px solid rgba(0,0,0,.25);
+  margin-right:5px; vertical-align:-1px }
+.tot{ margin-top:8px; font-size:12px; color:var(--muted) }
+.empty{ color:var(--muted); font-size:12.5px; padding:8px 2px }
+
+/* ---------- телефон: шторка спецификации ---------- */
+#specArr, #specBk{ display:none }
+@media screen and (max-width:920px){
+  #spec{ position:fixed; top:0; right:0; bottom:0; z-index:40; width:min(352px, 86vw);
+    border-left:1px solid var(--line2); box-shadow:-10px 0 26px rgba(42,42,46,.18);
+    transform:translateX(102%); visibility:hidden; pointer-events:none;
+    transition:transform .22s ease, visibility 0s linear .22s }
+  body.kkspec #spec{ transform:none; visibility:visible; pointer-events:auto; transition:transform .22s ease, visibility 0s }
+  #specBk{ display:none; position:fixed; inset:0; z-index:39; background:rgba(42,42,46,.16) }
+  body.kkspec #specBk{ display:block; cursor:pointer; touch-action:manipulation }
+  #specArr{ display:flex; position:fixed; z-index:41; right:0; top:50%; margin-top:-32px;
+    width:30px; height:64px; align-items:center; justify-content:center; cursor:pointer;
+    background:#fff; border:1px solid var(--line2); border-right:0; border-radius:10px 0 0 10px;
+    box-shadow:-4px 2px 12px rgba(42,42,46,.14) }
+  body.kkspec #specArr{ right:min(352px, 86vw) }
+  #bar{ gap:8px; padding:7px 10px }
+  .ctl input[type=range]{ width:88px }
+  .ctl input[type=search]{ width:110px }
+  .ctl select{ max-width:150px }
+}
+
+/* ---------- печать ---------- */
+@media print{
+  @page{ size:A4 landscape; margin:10mm }
+  html,body{ height:auto; overflow:visible; background:#fff }
+  #bar, #note, #dvBar, #specArr, #specBk, #load{ display:none !important }
+  main{ display:block }
+  #stage{ width:100%; height:165mm; border:0; background:#fff; page-break-inside:avoid }
+  #ovl{ display:block }
+  #spec{ break-before:page; width:auto; border:0; padding:0; overflow:visible; columns:2; column-gap:8mm; font-size:9.5pt }
+  #spec h2{ break-after:avoid; margin-top:0 }
+  #spec section{ break-inside:avoid-column; margin-bottom:4mm }
+  table.sp td, table.sp th{ padding:1px 3px }
+}
 </style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
 </head>
 <body>
-<div id="hdr">
-  <b id="hname">Схема сборки</b>
-  <label for="selBlock">Блок (сборочная единица)</label>
-  <select id="selBlock" disabled><option>—</option></select>
-  <label for="exp">Разлёт</label>
-  <div id="expRow"><input type="range" id="exp" min="0" max="220" step="1" value="100" disabled>
-    <span id="expVal">100%</span></div>
-  <div id="hint">Клик — сведения о детали, двойной клик — приблизить деталь, Esc — снять выделение.</div>
-</div>
-<button id="backBtn">К модели</button>
-<div id="info"></div>
-<div id="msg"></div>
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+
+<header id="bar">
+  <a class="lnk" id="btnBack" href="viewer.html">← к модели</a>
+  <div class="ttl"><b id="ttlName">Схема сборки</b><span id="ttlModel"></span></div>
+  <div class="ctl">
+    <input id="srchIn" type="search" placeholder="Поиск по деталям…" autocomplete="off">
+    <select id="selBlock" title="Блок (сборочная единица)"></select>
+    <label>Разлёт <input id="exp" type="range" min="0" max="220" value="100"><b id="expV">100%</b></label>
+    <button id="btnPos" aria-pressed="true" title="Показывать номера позиций на схеме">Позиции</button>
+    <button id="btnFast" aria-pressed="true" title="Показывать крепёж в сцене">Крепёж</button>
+    <button id="btnPrint" title="Печать листа со схемой и спецификацией">Печать</button>
+  </div>
+</header>
+
+<main>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <svg id="ovl"></svg>
+    <div id="dvBar" hidden><b>Обзор детали</b><span id="dvName"></span>
+      <button id="dvOut" title="Мельче">−</button><button id="dvIn" title="Крупнее">+</button>
+      <button id="dvFit" title="Вписать в экран">Вписать</button><button id="dvClose">Закрыть</button></div>
+    <div id="note">ЛКМ — поворот · колесо — масштаб · клик — сведения о детали · двойной клик — обзор детали · Esc — снять выделение</div>
+    <div id="load"><div class="spin"></div><b>Строим схему сборки</b><span id="loadTxt">загрузка модели…</span></div>
+  </div>
+  <aside id="spec"></aside>
+</main>
+
+<div id="specBk"></div>
+<button id="specArr" type="button" title="Спецификация" aria-label="Открыть спецификацию" aria-expanded="false">
+  <svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M8 1L1 8l7 7" stroke="#2a2a2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
 <script type="module">
 import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const msgBox=document.getElementById('msg');
-const log=t=>{msgBox.style.display='block';msgBox.textContent+=t+'\n';};
-window.onerror=(m,s,l,c,e)=>{log('ОШИБКА: '+m+(e&&e.message?' / '+e.message:''));};
+/* ================================================================
+   1. ПАРАМЕТРЫ СТРАНИЦЫ
+   scheme.html?m=<id>          — открыть схему модели
+   scheme.html?m=<id>&b=<i>    — сразу открыть блок №i
+   ================================================================ */
+const Q = new URLSearchParams(location.search);
+const MID = Q.get('m') || '';
+let HB = Q.get('b') || null;
+if (!HB) { const hm = (location.hash || '').match(/b=([^&]+)/); if (hm) HB = hm[1]; }
 
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x2b2f36);
-const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,10,200000);
-const ren=new THREE.WebGLRenderer({antialias:true});
-ren.setSize(innerWidth,innerHeight); document.body.appendChild(ren.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x444444,2));
-const dl=new THREE.DirectionalLight(0xffffff,1.5); dl.position.set(2000,4000,3000); scene.add(dl);
-const ctl=new OrbitControls(cam,ren.domElement); ctl.enableDamping=true;
-(function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam);})();
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
-  ren.setSize(innerWidth,innerHeight);});
+const MD = 'models/' + encodeURIComponent(MID) + '/';
+$('btnBack').href = 'viewer.html' + (MID ? '?m=' + encodeURIComponent(MID) : '');
 
-// параметры разлёта — как в референсе
-const EXP_GAIN=1.15;   // насколько «раздувается» сборка на 100 %
-const EXP_MIN=0.028;   // минимальный сдвиг детали у центра, доля габарита
+/* Разлёт «надувающегося шара» — как в референсе: смещение детали строго
+   пропорционально её удалению от центра модуля, зазоры растут одинаково. */
+const EXP_GAIN = 1.15;    // насколько «раздувается» сборка при ползунке 100 %
+const EXP_MIN  = 0.028;   // доля габарита: минимальный сдвиг детали у центра
 
-let ITEMS=[], BLOCKS={}, blockId=-2, selected=null;
-const selBlock=document.getElementById('selBlock');
-const expSl=document.getElementById('exp'), expVal=document.getElementById('expVal');
-const infoBox=document.getElementById('info'), hname=document.getElementById('hname');
-const backBtn=document.getElementById('backBtn');
-document.getElementById('backBtn').addEventListener('click',()=>{
-  const mid=new URLSearchParams(location.search).get('m');
-  location.href='viewer.html'+(mid?('?m='+encodeURIComponent(mid)):'');
-});
+/* ================================================================
+   2. СЦЕНА
+   ================================================================ */
+const PAPER = 0xf0f0f3, EDGE_DARK = 0x1a1a1c, EDGE_LIGHT = 0xf4f4f7;
+const ACCENT = 0xc0392b, ACCENT_SOFT = 0xe6a193;
+const FALLBACK_MAT = 0xd9d9de;
 
-function fitTo(box){
-  const c=box.getCenter(new THREE.Vector3()), s=box.getSize(new THREE.Vector3());
-  const r=Math.max(s.x,s.y,s.z,100);
-  cam.near=r/500; cam.far=r*60; cam.updateProjectionMatrix();
-  cam.position.copy(c).add(new THREE.Vector3(1,0.7,1).normalize().multiplyScalar(r*2.2));
-  ctl.target.copy(c); cam.lookAt(c);
+const stage = document.getElementById('stage');
+const ovl   = document.getElementById('ovl');
+const NS = 'http://www.w3.org/2000/svg';
+const $id = id => document.getElementById(id);
+const loadEl = $id('load'), loadTxt = $id('loadTxt');
+const selBlock = $id('selBlock'), expInp = $id('exp'), expV = $id('expV');
+const btnPos = $id('btnPos'), btnFast = $id('btnFast');
+const dvBar = $id('dvBar'), dvName = $id('dvName');
+
+let showPos = true, showFast = true;
+
+const renderer = new THREE.WebGLRenderer({ canvas: $id('cv'), antialias: true });
+renderer.setClearColor(PAPER);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PAPER);
+const camera = new THREE.PerspectiveCamera(30, 1, 1, 5e5);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9aa2, 1.05));
+const dl = new THREE.DirectionalLight(0xffffff, 1.1);
+dl.position.set(1, 2, 1.6); scene.add(dl);
+const drawRoot = new THREE.Group(); scene.add(drawRoot);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+let needOvl = true, needDraw = true;
+
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (w <= 0 || h <= 0) return;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h, false);
+  ovl.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (!DV) sizeCamera();
+  needOvl = needDraw = true;
 }
+addEventListener('resize', resize);
 
-function fmt(n){return (Math.round(n*10)/10).toLocaleString('ru-RU');}
-
-function showInfo(it){
-  selected=it; infoBox.style.display='block';
-  const s=it.size, u=it.userData;
-  infoBox.innerHTML='<h3>'+(u.part||'деталь')+'</h3>'
-    +'<div class="row"><span>Размеры</span><b>'+fmt(s.x)+' × '+fmt(s.y)+' × '+fmt(s.z)+' мм</b></div>'
-    +'<div class="row"><span>Материал</span><b>'+(u.matName||'—')+'</b></div>'
-    +'<div class="row"><span>Блок</span><b>'+(u.blockName||('Блок '+blockId))+'</b></div>';
-  ITEMS.forEach(x=>{x.mesh.material.emissive.setHex(x===it?0x224466:0x000000);});
-}
-function clearInfo(){
-  selected=null; infoBox.style.display='none';
-  ITEMS.forEach(x=>{x.mesh.material.emissive.setHex(0x000000);});
-}
-addEventListener('keydown',e=>{if(e.key==='Escape')clearInfo();});
-
-const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
-function pick(ev){
-  const r=ren.domElement.getBoundingClientRect();
-  ptr.x=((ev.clientX-r.left)/r.width)*2-1; ptr.y=-((ev.clientY-r.top)/r.height)*2+1;
-  ray.setFromCamera(ptr,cam);
-  const hit=ray.intersectObjects(ITEMS.map(i=>i.mesh),false)[0];
-  return hit?ITEMS.find(i=>i.mesh===hit.object):null;
-}
-ren.domElement.addEventListener('click',ev=>{
-  const it=pick(ev); if(it) showInfo(it); else clearInfo();
-});
-ren.domElement.addEventListener('dblclick',ev=>{
-  const it=pick(ev); if(it) fitTo(new THREE.Box3().setFromObject(it.mesh));
-});
-
-// цвет по материалу: одинаковый материал — одинаковый цвет
-function matColor(name){
-  let h=0; for(let i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0;
-  return new THREE.Color().setHSL((h%360)/360,0.42,0.60);
-}
-
-function explode(k){
-  if(!ITEMS.length) return;
-  const cb=new THREE.Box3();
-  ITEMS.forEach(it=>cb.expandByPoint(it.center));      // центр — по центрам деталей
-  if(cb.isEmpty()) return;
-  const C=cb.getCenter(new THREE.Vector3());
-  const minSep=cb.getSize(new THREE.Vector3()).length()*EXP_MIN*k;
-  ITEMS.forEach(it=>{
-    const off=it.center.clone().sub(C).multiplyScalar(EXP_GAIN*k);
-    // деталь в центре осталась бы на месте и утонула в соседях — выводим наружу
-    if(off.lengthSq()<1e-12) off.set(1,0,0).multiplyScalar(minSep);
-    else if(off.length()<minSep) off.setLength(minSep);
-    it.mesh.position.copy(it.basePos).add(off);
+/* ================================================================
+   3. ЗАГРУЗКА ДАННЫХ: gltf + units.json + заголовок
+   ================================================================ */
+function loadJSON(url){
+  return fetch(url, { cache: 'no-store' }).then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status + ': ' + url);
+    return r.json();
   });
 }
-function reExplode(){
-  const k=+expSl.value/100; expVal.textContent=expSl.value+'%';
-  explode(k);
+/* заголовок модели — models.json (у вьюера и схемы общий) */
+async function loadTitle(){
+  for (const u of ['models.json', 'models/models.json', 'models/index.json']) {
+    try {
+      const j = await loadJSON(u);
+      const arr = Array.isArray(j) ? j : (j && (j.models || j.items)) || [];
+      const rec = arr.find(x => x && (x.id === MID || x.dir === MID || x.n === MID));
+      if (rec) return String(rec.name || rec.n || rec.title || MID);
+    } catch (e) {}
+  }
+  return MID;
+}
+function setLoad(t, err){
+  loadEl.classList.remove('hide');
+  loadTxt.textContent = t;
+  loadTxt.classList.toggle('err', !!err);
+  loadEl.querySelector('.spin').style.display = err ? 'none' : '';
+}
+function hideLoad(){ loadEl.classList.add('hide'); }
+function fail(msg){
+  setLoad('Схему построить не удалось: ' + msg, true);
 }
 
-function build(meshes){
-  // плоская структура: мешы вынимаем из иерархии с мировыми трансформами
-  const root=new THREE.Group(); scene.add(root);
-  ITEMS=meshes.map(m=>{
-    m.updateWorldMatrix(true,false);
-    const p=new THREE.Vector3(), q=new THREE.Quaternion(), s=new THREE.Vector3();
-    m.matrixWorld.decompose(p,q,s);
-    if(m.parent) m.parent.remove(m);
-    root.add(m); m.position.copy(p); m.quaternion.copy(q); m.scale.copy(s);
-    if(!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
-    m.material=new THREE.MeshLambertMaterial({color:matColor(m.userData.matName||''),flatShading:true});
-    const eg=new THREE.EdgesGeometry(m.geometry,30);
-    m.add(new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:0x11151a})));
-    const box=new THREE.Box3().setFromObject(m);
-    return {mesh:m,center:box.getCenter(new THREE.Vector3()),size:box.getSize(new THREE.Vector3()),
-            basePos:p.clone(),userData:m.userData||{}};
-  });
-  explode(+expSl.value/100);
-  const bb=new THREE.Box3();
-  ITEMS.forEach(it=>bb.expandByObject(it.mesh));
-  fitTo(bb);
+let MODEL = null;      // корень gltf-сцены
+let ALL = [];          // все детали всех блоков
+let UNITS = [];        // только сборочные единицы (галочка a=1)
+let ITEM_SET = null;   // детали текущего блока
+let BODIES = [];       // детали корпуса (не крепёж) текущего блока
+let HARDG = [];        // крепёж, сведённый по названию
+let BB0 = null, BBE = null;
+let selIt = null, DV = null;
+let BLOCK = null;      // текущая запись UNITS
+
+const edgeCache = new Map();
+function edgesOf(g){
+  let e = edgeCache.get(g);
+  if (!e) { e = new THREE.EdgesGeometry(g, 28); edgeCache.set(g, e); }
+  return e;
+}
+function withNormals(g){
+  if (g.getAttribute('normal')) return g;
+  const g2 = g.clone(); g2.computeVertexNormals(); return g2;
+}
+function lumOf(c){
+  return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b);
 }
 
-const mid=new URLSearchParams(location.search).get('m');
-if(!mid){
-  log('Модель не указана: добавьте ?m=<id> к адресу страницы.');
-} else {
-  new GLTFLoader().load('models/'+encodeURIComponent(mid)+'/model.gltf',
-    g=>{
-      const sj=(g.parser&&g.parser.json&&g.parser.json.scenes&&g.parser.json.scenes[0])||null;
-      const nm=(sj&&sj.extras&&sj.extras.modelName)||null;
-      if(nm){hname.textContent=nm; document.title=nm+' — схема сборки';}
+/* имя детали: узлы выгрузки несут имя в userData.name (приоритет), затем в node.name */
+function partName(o){
+  const u = o.userData || {};
+  return String(u.name || u.part || (o.name || '') || (o.parent && o.parent.name) || '').trim();
+}
+/* индекс блока детали: ближайшее userData.blockIdx — своё или у предка */
+function blockIdxOf(o){
+  let p = o;
+  while (p){
+    const u = p.userData || {};
+    if (u.blockIdx !== undefined && u.blockIdx !== null) return u.blockIdx;
+    p = p.parent;
+  }
+  return null;
+}
+/* крепёж по имени — метизы Базиса называются честно */
+const FAST_RE = /креп|евровинт|конфирмат|шкант|винт|саморез|болт|гвозд|эксцентрик|шток|петл|ручк|направляющ|доводчик|телескоп|ролик|шарнир|опор|сценк|магнит|замок|полкодерж|сухар|газлифт|подъёмн|тюнер|колес|сборочн|уголок|планк|завес/i;
 
-      // собираем блоки из данных модели, «Прочее» (−1) не участвует
-      g.scene.updateMatrixWorld(true);
-      const meshes=[];
-      g.scene.traverse(o=>{if(o.isMesh&&o.userData&&o.userData.blockIdx!==undefined)meshes.push(o);});
-      meshes.forEach(m=>{
-        const bi=+m.userData.blockIdx;
-        if(bi<0) return;                       // «Прочее» не попадает в схему
-        if(!BLOCKS[bi]) BLOCKS[bi]={name:m.userData.blockName||('Блок '+bi),list:[]};
-        BLOCKS[bi].list.push(m);
-      });
-      const keys=Object.keys(BLOCKS).map(Number).sort((a,b)=>a-b);
-      if(!keys.length){
-        log('В модели нет блоков для схемы сборки. Пометите детали блоками в Базисе.');
-        return;
-      }
-      keys.forEach(k=>{
-        const o=document.createElement('option');
-        o.value=k; o.textContent=BLOCKS[k].name+' ('+BLOCKS[k].list.length+')';
-        selBlock.appendChild(o);
-      });
-      selBlock.disabled=false; expSl.disabled=false;
-      selBlock.addEventListener('change',()=>build(BLOCKS[+selBlock.value].list));
-      expSl.addEventListener('input',reExplode);
-      build(BLOCKS[keys[0]].list);           // референс: сразу первый модуль
-    },
-    undefined,
-    e=>{
-      let msg;
-      if(e instanceof ProgressEvent){
-        const t=e.target||{};
-        msg='сбой запроса: '+(t.responseURL||'URL неизвестен')+(t.status?' (HTTP '+t.status+')':'');
-      } else msg=(e&&e.message)||String(e);
-      log('ОШИБКА ЗАГРУЗКИ: '+msg);
+function collectItems(root){
+  root.updateMatrixWorld(true);
+  const out = [];
+  root.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    const nm = partName(o);
+    if (/габаритн|линии стык|рамка/i.test(nm)) return;   // служебные объекты выгрузки
+    const bi = blockIdxOf(o);
+    if (bi === null || bi === undefined || bi < 0) return;
+    o.geometry.computeBoundingBox();
+    const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+    const size = b.getSize(new THREE.Vector3());
+    const s = [size.x, size.y, size.z].slice().sort((a, b2) => a - b2);
+    if (!(s[1] >= 1 && s[2] >= 1)) return;               // пыль и нули — мимо
+    const mat = o.material || null;
+    const col = (mat && mat.color && (mat.color.r !== 1 || mat.color.g !== 1 || mat.color.b !== 1))
+      ? mat.color.clone() : new THREE.Color(FALLBACK_MAT);
+    out.push({
+      mesh: o, box: b, center: b.getCenter(new THREE.Vector3()),
+      size, vol: size.x * size.y * size.z,
+      name: nm || 'Деталь', mat: (mat && mat.name) || '',
+      color: col, kind: FAST_RE.test(nm) ? 'fastener' : 'body',
+      bi, off: new THREE.Vector3(), grp: null, host: null, hl: -1
     });
+  });
+  return out;
 }
+
+function clearDraw(){
+  for (let i = drawRoot.children.length - 1; i >= 0; i--){
+    const g = drawRoot.children[i];
+    g.traverse(o => { if (o.material && o.material.__own) o.material.dispose(); });
+    drawRoot.remove(g);
+  }
+}
+
+/* ================================================================
+   4. ПОСТРОЕНИЕ СЦЕНЫ МОДУЛЯ
+   ================================================================ */
+function buildScene(){
+  clearDraw();
+  BODIES = ITEM_SET.filter(it => it.kind === 'body');
+  /* спецификация: от крупной детали к мелкой — числа спецификации совпадают
+     с кружками позиций на схеме */
+  BODIES.slice().sort((a, b) => b.vol - a.vol).forEach((it, i) => { it.n = i + 1; });
+  BODIES.forEach(it => {
+    const m = new THREE.MeshLambertMaterial({ color: it.color.clone() });
+    m.__own = true;
+    const mesh = new THREE.Mesh(withNormals(it.mesh.geometry), m);
+    mesh.matrixAutoUpdate = false; mesh.matrix.copy(it.mesh.matrixWorld);
+    const em = new THREE.LineBasicMaterial({ color: lumOf(it.color) < 0.30 ? EDGE_LIGHT : EDGE_DARK, transparent: true, opacity: .85 });
+    em.__own = true;
+    const ed = new THREE.LineSegments(edgesOf(it.mesh.geometry), em);
+    ed.matrixAutoUpdate = false; ed.matrix.copy(it.mesh.matrixWorld);
+    const grp = new THREE.Group();
+    grp.add(mesh); grp.add(ed);
+    grp.userData.it = it; mesh.userData.it = it; ed.raycast = () => {};
+    it.grp = grp; it.fillMat = m; it.edgeMat = em; it.pickMesh = mesh;
+    drawRoot.add(grp);
+  });
+  /* крепёж: рисуем так же, а «хозяина» ищем по максимальному пересечению
+     габаритов — при разлёте метиз едет вместе со своей панелью */
+  ITEM_SET.filter(it => it.kind === 'fastener').forEach(it => {
+    const m = new THREE.MeshLambertMaterial({ color: it.color.clone() });
+    m.__own = true;
+    const mesh = new THREE.Mesh(withNormals(it.mesh.geometry), m);
+    mesh.matrixAutoUpdate = false; mesh.matrix.copy(it.mesh.matrixWorld);
+    const em = new THREE.LineBasicMaterial({ color: EDGE_DARK, transparent: true, opacity: .85 });
+    em.__own = true;
+    const ed = new THREE.LineSegments(edgesOf(it.mesh.geometry), em);
+    ed.matrixAutoUpdate = false; ed.matrix.copy(it.mesh.matrixWorld);
+    const grp = new THREE.Group();
+    grp.add(mesh); grp.add(ed);
+    grp.userData.it = it; mesh.userData.it = it; ed.raycast = () => {};
+    it.grp = grp; it.fillMat = m; it.edgeMat = em; it.pickMesh = mesh;
+    drawRoot.add(grp);
+    let best = null, bv = -1;
+    BODIES.forEach(b => {
+      const o = boxOverlap(it.box, b.box);
+      if (o > bv) { bv = o; best = b; }
+    });
+    it.host = best;
+  });
+  BB0 = new THREE.Box3();
+  ITEM_SET.forEach(it => BB0.expandByPoint(it.box));
+  selIt = null; DV = null; dvBar.hidden = true;
+  applyVis(); explode(); placeAll(); recalcBBE();
+  renderSpec(); setTitles(); fitView();
+}
+function boxOverlap(a, b){
+  const x = Math.min(a.max.x, b.max.x) - Math.max(a.min.x, b.min.x);
+  const y = Math.min(a.max.y, b.max.y) - Math.max(a.min.y, b.min.y);
+  const z = Math.min(a.max.z, b.max.z) - Math.max(a.min.z, b.min.z);
+  return (x > 0 && y > 0 && z > 0) ? x * y * z : 0;
+}
+function applyVis(){
+  ITEM_SET.forEach(it => {
+    if (!it.grp) return;
+    it.grp.visible = DV
+      ? (it === DV || (it.kind === 'fastener' && it.host === DV))
+      : (it.kind !== 'fastener' || showFast);
+  });
+}
+function placeAll(){ ITEM_SET.forEach(it => { if (it.grp) it.grp.position.copy(it.off); }); }
+function recalcBBE(){
+  BBE = new THREE.Box3();
+  let any = false;
+  ITEM_SET.forEach(it => {
+    if (!it.grp || !it.grp.visible) return;
+    BBE.expandByPoint(it.box.clone().translate(it.off)); any = true;
+  });
+  if (!any) BBE = BB0 ? BB0.clone() : null;
+}
+
+/* ---- разлёт «надуваем шар» (как в референсе) ------------------------ */
+const _u3 = new THREE.Vector3(), _h3 = new THREE.Vector3();
+function explode(){
+  const k = expInp.value / 100;
+  const list = ITEM_SET;
+  if (!list.length) { recalcBBE(); placeAll(); return; }
+  /* центр «шара» — по центрам деталей, а не по габариту модуля: одна
+     нетипично длинная деталь не уводит середину вбок */
+  const cb = new THREE.Box3();
+  list.forEach(it => cb.expandByPoint(it.center));
+  if (cb.isEmpty()) cb.copy(BB0 || new THREE.Box3());
+  const C = cb.getCenter(new THREE.Vector3());
+  const minSep = cb.getSize(_h3).length() * EXP_MIN * k;
+  list.forEach(it => {
+    if (it.kind === 'fastener'){ it.off.set(0, 0, 0); return; }  // поедет с хозяином
+    _u3.subVectors(it.center, C).multiplyScalar(EXP_GAIN * k);
+    /* деталь ровно в центре сборки осталась бы на месте и утонула бы
+       в соседях — такую выводим наружу на минимальную величину */
+    const l = _u3.length();
+    if (l < minSep){
+      if (l > 1e-6) _u3.multiplyScalar(minSep / l);
+      else _u3.set(0, minSep, 0);
+    }
+    it.off.copy(_u3);
+  });
+  ITEM_SET.forEach(it => { if (it.kind === 'fastener' && it.host) it.off.copy(it.host.off); });
+  recalcBBE(); placeAll();
+  needOvl = needDraw = true;
+}
+function reExplode(){ explode(); }   // при движении ползунка пересобираем только смещения
+
+/* ---- камера --------------------------------------------------------- */
+const CAM_DIR = new THREE.Vector3(1, 0.62, 1).normalize();
+function fitView(){
+  const bb = BBE || BB0; if (!bb || bb.isEmpty()) return;
+  const c = bb.getCenter(new THREE.Vector3());
+  const r = Math.max(bb.getSize(new THREE.Vector3()).length() * 0.5, 10);
+  camera.position.copy(c).addScaledVector(CAM_DIR, r / Math.sin(THREE.MathUtils.degToRad(camera.fov * 0.5)) * 1.15);
+  camera.near = r / 100; camera.far = r * 100;
+  camera.updateProjectionMatrix();
+  controls.target.copy(c);
+  controls.update();
+  needOvl = needDraw = true;
+}
+function sizeCamera(){
+  fitView();  // упрощение: вписываем кадр при любом ресайзе
+}
+
+/* ================================================================
+   5. РЕНДЕР ПО ТРЕБОВАНИЮ
+   ================================================================ */
+function tick(){
+  requestAnimationFrame(tick);
+  if ((window.devicePixelRatio || 1) !== (renderer.getPixelRatio && lastDpr)) { lastDpr = window.devicePixelRatio || 1; }
+  if (DV) {} else controls.update();
+  if (needDraw){ needDraw = false; renderer.render(scene, camera); }
+  if (needOvl){ needOvl = false; drawOverlay(); }
+}
+let lastDpr = 0;
+
+/* ================================================================
+   6. ОВЕРЛЕЙ: кружки позиций + размеры выделенной детали (SVG)
+   ================================================================ */
+const _v = new THREE.Vector3();
+function proj(p){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  _v.copy(p).project(camera);
+  return { x: (_v.x * 0.5 + 0.5) * w, y: (-_v.y * 0.5 + 0.5) * h };
+}
+function el(tag, attrs, txt){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (txt !== undefined) e.textContent = txt;
+  return e;
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function fmtN(v){
+  const r = Math.round(v * 10) / 10;
+  return (r % 1 ? r.toFixed(1) : String(Math.round(r))).replace('.', ',');
+}
+
+function drawOverlay(){
+  const W = stage.clientWidth, H = stage.clientHeight;
+  ovl.innerHTML = '';
+  if (!ITEM_SET.length || !W || !H) return;
+
+  /* --- кружки позиций --- */
+  if (showPos && !DV){
+    const R = 11.5, D = R * 2 + 3;
+    const balls = [];
+    BODIES.forEach(it => {
+      if (!it.grp || !it.grp.visible) return;
+      if (selIt && it !== selIt) return;     // при выделении остаётся одна
+      const a = proj(it.center.clone().add(it.off));
+      if (a.x < -60 || a.y < -60 || a.x > W + 60 || a.y > H + 60) return;
+      balls.push({ it, x: a.x, y: a.y });
+    });
+    /* расталкивание, чтобы номера не наезжали друг на друга */
+    for (let pass = 0; pass < 14; pass++){
+      for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++){
+        const a = balls[i], b = balls[j];
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        if (d >= D || d < 1e-6) continue;
+        const push = (D - d) / 2, nx = dx / d, ny = dy / d;
+        a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+      }
+      for (const b of balls){
+        b.x = Math.max(R + 2, Math.min(W - R - 2, b.x));
+        b.y = Math.max(R + 2, Math.min(H - R - 2, b.y));
+      }
+    }
+    const gB = el('g', {});
+    balls.forEach(b => {
+      const c = el('g', { class: 'bal', transform: `translate(${b.x.toFixed(1)},${b.y.toFixed(1)})` });
+      c.appendChild(el('circle', { r: R, fill: '#fff', stroke: selIt === b.it ? '#c0392b' : '#2a2a2e', 'stroke-width': selIt === b.it ? 2 : 1.2 }));
+      c.appendChild(el('text', { 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#2a2a2e', y: 4 }, String(b.it.n)));
+      c.addEventListener('click', () => { select(b.it); });
+      gB.appendChild(c);
+    });
+    ovl.appendChild(gB);
+  }
+
+  /* --- размеры выделенной детали --- */
+  if (selIt && !DV){
+    const box = selIt.box.clone().translate(selIt.off);
+    const mn = box.min, mx = box.max;
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const g = el('g', { stroke: '#b5651d', fill: 'none', 'stroke-width': 1 });
+    const dims = [
+      [V(mn.x, mn.y, mx.z), V(mx.x, mn.y, mx.z), mx.x - mn.x],
+      [V(mx.x, mn.y, mx.z), V(mx.x, mx.y, mx.z), mx.y - mn.y],
+      [V(mx.x, mn.y, mn.z), V(mx.x, mn.y, mx.z), mx.z - mn.z]
+    ];
+    const cb = proj(box.getCenter(new THREE.Vector3()));
+    dims.forEach(([p1, p2, val]) => {
+      if (val < 0.5) return;
+      const a = proj(p1), c = proj(p2);
+      const len = Math.hypot(c.x - a.x, c.y - a.y);
+      if (len < 14) return;
+      const nx = (c.x - a.x) / len, ny = (c.y - a.y) / len;
+      /* отступ размерной линии — наружу от центра рисунка */
+      const mx0 = (a.x + c.x) / 2 - cb.x, my0 = (a.y + c.y) / 2 - cb.y;
+      const dot = mx0 * (-ny) + my0 * nx;
+      const s = (dot >= 0 ? 1 : -1) * 26;
+      const ax = a.x + (-ny) * s, ay = a.y + nx * s, bx = c.x + (-ny) * s, by = c.y + nx * s;
+      const tick = (x, y) => el('line', { x1: x, y1: y, x2: x + nx * 5, y2: y + ny * 5 });
+      g.appendChild(el('line', { x1: a.x, y1: a.y, x2: ax, y2: ay }));
+      g.appendChild(el('line', { x1: c.x, y1: c.y, x2: bx, y2: by }));
+      g.appendChild(el('line', { x1: ax, y1: ay, x2: bx, y2: by }));
+      g.appendChild(tick(ax, ay)); g.appendChild(tick(bx, by));
+      const t = el('text', { x: (ax + bx) / 2, y: (ay + by) / 2 - 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, stroke: 'none', fill: '#b5651d' }, fmtN(val));
+      g.appendChild(t);
+    });
+    ovl.appendChild(g);
+  }
+}
+
+/* ================================================================
+   7. ВЫДЕЛЕНИЕ И СПЕЦИФИКАЦИЯ
+   ================================================================ */
+function select(it){
+  selIt = (selIt === it) ? null : it;
+  applySelection();
+  renderSpec();
+  needOvl = true;
+}
+function applySelection(){
+  ITEM_SET.forEach(it => {
+    if (!it.fillMat) return;
+    const st = (selIt && it === selIt) ? 1 : (selIt && it.kind === 'fastener' && it.host === selIt) ? 2 : 0;
+    if (it.hl === st) return;
+    it.hl = st;
+    if (st){ it.fillMat.color.setHex(st === 1 ? ACCENT : ACCENT_SOFT); it.edgeMat.opacity = 1; }
+    else   { it.fillMat.color.copy(it.color);                          it.edgeMat.opacity = .85; }
+  });
+  needDraw = true;
+}
+
+function cleanNm(s){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+function renderSpec(){
+  const u = BLOCK;
+  let h = '';
+  h += '<section><h2>Модуль</h2><dl class="kv">';
+  h += '<dt>Наименование</dt><dd>' + esc(u ? u.n : '—') + '</dd>';
+  if (BB0 && !BB0.isEmpty()){
+    const s = BB0.getSize(new THREE.Vector3());
+    h += '<dt>Габарит X×Y×Z, мм</dt><dd>' + fmtN(s.x) + ' × ' + fmtN(s.y) + ' × ' + fmtN(s.z) + '</dd>';
+  }
+  h += '<dt>Деталей</dt><dd>' + BODIES.length + '</dd>';
+  const fq = HARDG.reduce((s, g) => s + g.count, 0);
+  h += '<dt>Крепёж и фурнитура</dt><dd>' + fq + '</dd></dl></section>';
+
+  h += '<section><h2>Спецификация деталей</h2>';
+  if (!BODIES.length) h += '<div class="empty">нет</div>';
+  else {
+    h += '<table class="sp"><thead><tr><th>№</th><th>Наименование</th><th>Д×Ш×Т</th></tr></thead><tbody>';
+    BODIES.forEach(it => {
+      const s = [it.size.x, it.size.y, it.size.z].slice().sort((a, b) => b - a);
+      const T = [it.size.x, it.size.y, it.size.z].slice().sort((a, b) => a - b)[0];
+      h += '<tr class="row' + (selIt === it ? ' on' : '') + '" data-i="' + BODIES.indexOf(it) + '">'
+        + '<td class="n">' + it.n + '</td>'
+        + '<td><span class="sw" style="background:#' + it.color.getHexString() + '"></span>' + esc(it.name)
+        + (it.mat ? '<span class="mt">' + esc(it.mat) + '</span>' : '') + '</td>'
+        + '<td class="d">' + fmtN(s[0]) + '×' + fmtN(s[1]) + '×' + fmtN(T) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+  }
+  h += '</section>';
+
+  h += '<section><h2>Крепёж и фурнитура</h2>';
+  if (!HARDG.length) h += '<div class="empty">в модуле не задан</div>';
+  else {
+    h += '<table class="sp"><thead><tr><th>Наименование</th><th class="q">Кол.</th></tr></thead><tbody>';
+    HARDG.forEach(g => {
+      const rep = g.items.filter(it => it.host);
+      const cls = 'row' + (selIt && rep.length && selIt === rep[0] ? ' on' : '');
+      h += '<tr class="' + cls + '" data-h="' + esc(g.name) + '">'
+        + '<td>' + esc(g.name) + '</td><td class="q">' + g.count + '</td></tr>';
+    });
+    h += '</tbody></table>';
+  }
+  h += '</section>';
+  specEl.innerHTML = h;
+
+  specEl.querySelectorAll('tr.row[data-i]').forEach(tr => {
+    tr.addEventListener('click', () => select(BODIES[+tr.dataset.i]));
+  });
+  specEl.querySelectorAll('tr.row[data-h]').forEach(tr => {
+    tr.addEventListener('click', () => {
+      const g = HARDG.find(x => x.name === tr.dataset.h);
+      if (g && g.items.length) select(g.items[0]);
+    });
+  });
+}
+function setTitles(){
+  document.title = 'Схема сборки — ' + (BLOCK ? BLOCK.n : '') + (TITLE ? ' — ' + TITLE : '');
+  $id('ttlModel').textContent = (TITLE ? 'Модель: ' + TITLE : '') + (BLOCK ? ' · блок: ' + BLOCK.n : '');
+}
+
+/* ================================================================
+   8. ОБЗОР ДЕТАЛИ (упрощённый референсный режим)
+   ================================================================ */
+function detailView(it){
+  if (!it || !ITEM_SET.length) return;
+  DV = it; selIt = null;
+  applyVis(); applySelection();
+  const bb = it.box.clone().translate(it.off);
+  const c = bb.getCenter(new THREE.Vector3());
+  const r = Math.max(bb.getSize(new THREE.Vector3()).length() * 0.5, 5);
+  camera.position.copy(c).addScaledVector(CAM_DIR, r / Math.sin(THREE.MathUtils.degToRad(camera.fov * 0.5)) * 1.2);
+  camera.near = r / 100; camera.far = r * 100; camera.updateProjectionMatrix();
+  camera.zoom = 1; controls.target.copy(c); controls.update();
+  dvName.textContent = it.name + ' · ' + fmtN(Math.max(it.size.x, it.size.y, it.size.z)) + '×' +
+    fmtN([...[it.size.x, it.size.y, it.size.z]].sort((a, b) => b - a)[1]) + '×' +
+    fmtN(Math.min(it.size.x, it.size.y, it.size.z)) + ' мм';
+  dvBar.hidden = false;
+  needOvl = needDraw = true;
+}
+function closeDetail(){
+  if (!DV) return;
+  DV = null; camera.zoom = 1;
+  applyVis(); fitView(); dvBar.hidden = true;
+  needOvl = needDraw = true;
+}
+$id('dvClose').onclick = closeDetail;
+$id('dvFit').onclick = () => { if (DV) detailView(DV); };
+$id('dvIn').onclick = () => { camera.zoom *= 1.25; camera.updateProjectionMatrix(); needOvl = needDraw = true; };
+$id('dvOut').onclick = () => { camera.zoom /= 1.25; camera.updateProjectionMatrix(); needOvl = needDraw = true; };
+
+/* ================================================================
+   9. ВЫБОР БЛОКА, ПОЛЗУНОК, КНОПКИ
+   ================================================================ */
+function pickBlock(v){
+  BLOCK = UNITS.find(u => String(u.i) === String(v)) || null;
+  ITEM_SET = ALL.filter(it => it.bi === (BLOCK && BLOCK.i));
+  HARDG = (() => {
+    const m = new Map();
+    ITEM_SET.filter(it => it.kind === 'fastener').forEach(it => {
+      const nm = cleanNm(it.name);
+      if (!m.has(nm)) m.set(nm, { name: nm, count: 0, items: [] });
+      const g = m.get(nm); g.count++; g.items.push(it);
+    });
+    return [...m.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ru'));
+  })();
+  buildScene();
+}
+selBlock.addEventListener('change', () => pickBlock(selBlock.value));
+
+expInp.addEventListener('input', () => { expV.textContent = expInp.value + '%'; reExplode(); });
+
+btnPos.addEventListener('click', () => { showPos = !showPos; btnPos.setAttribute('aria-pressed', showPos); needOvl = true; });
+btnFast.addEventListener('click', () => {
+  showFast = !showFast; btnFast.setAttribute('aria-pressed', showFast);
+  applyVis(); recalcBBE(); needDraw = true; needOvl = true;
+});
+$id('btnPrint').addEventListener('click', () => window.print());
+
+/* поиск по спецификации: фильтрует строки таблицы */
+$id('srchIn').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  specEl.querySelectorAll('tr.row').forEach(tr => {
+    tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+/* клик и двойной клик по сцене */
+let downXY = null;
+renderer.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downXY || DV) { downXY = null; return; }
+  const moved = Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]);
+  downXY = null;
+  if (moved > 6) return;                     // это был поворот камеры, не клик
+  const it = pickAt(e);
+  if (it && it.kind === 'body') select(it);
+  else if (it) select(it);
+  else if (selIt) select(selIt);             // пустое место — снять выделение
+});
+renderer.domElement.addEventListener('dblclick', e => {
+  if (DV) return;
+  const it = pickAt(e);
+  if (it) detailView(it);
+});
+function pickAt(e){
+  const r = renderer.domElement.getBoundingClientRect();
+  const px = ((e.clientX - r.left) / r.width) * 2 - 1;
+  const py = -((e.clientY - r.top) / r.height) * 2 + 1;
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera({ x: px, y: py }, camera);
+  const meshes = [];
+  ITEM_SET.forEach(it => { if (it.grp && it.grp.visible && it.pickMesh) meshes.push(it.pickMesh); });
+  const hits = ray.intersectObjects(meshes, false);
+  return hits.length ? hits[0].object.userData.it : null;
+}
+addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ if (DV) closeDetail(); else if (selIt) select(selIt); }
+});
+
+/* телефон: шторка спецификации */
+const specArr = $id('specArr'), specBk = $id('specBk');
+function specOpen(v){
+  document.body.classList.toggle('kkspec', v);
+  specArr.setAttribute('aria-expanded', v);
+}
+specArr.addEventListener('click', () => specOpen(!document.body.classList.contains('kkspec')));
+specBk.addEventListener('click', () => specOpen(false));
+
+/* ================================================================
+   10. СТАРТ
+   ================================================================ */
+let TITLE = '';
+async function boot(){
+  setLoad('загрузка модели…');
+  if (!MID){ fail('не указана модель (?m=…). Откройте схему из вьюера'); return; }
+  try {
+    TITLE = await loadTitle();
+  } catch (e) { TITLE = MID; }
+  $id('ttlName').textContent = TITLE || 'Схема сборки';
+
+  let unitsAll = null;
+  try { unitsAll = await loadJSON(MD + 'units.json'); }
+  catch (e) { fail('не найден units.json — прогоните экспорт и конвертер ещё раз'); return; }
+  UNITS = ((unitsAll && unitsAll.u) || []).filter(x => x && x.a === 1);
+  if (!UNITS.length){ fail('в модели нет ни одного блока с галочкой «сборочная единица»'); return; }
+
+  setLoad('загрузка модели…');
+  try {
+    const loader = new GLTFLoader();
+    MODEL = await new Promise((res, rej) => loader.load(MD + 'model.gltf', res, undefined, rej));
+  } catch (e) { fail('модель не загрузилась (' + (e && e.message ? e.message : e) + ')'); return; }
+
+  ALL = collectItems(MODEL.scene || MODEL.scenes[0]);
+  /* считаем детали по каждому блоку — для подписи в списке */
+  const cnt = new Map();
+  ALL.forEach(it => cnt.set(it.bi, (cnt.get(it.bi) || 0) + 1));
+  selBlock.innerHTML = '';
+  UNITS.forEach(u => {
+    const o = document.createElement('option');
+    o.value = String(u.i);
+    o.textContent = (u.n || 'Блок') + ' (' + (cnt.get(u.i) || 0) + ')';
+    selBlock.appendChild(o);
+  });
+  /* блок из ?b= или #b= — по индексу или по имени */
+  let start = UNITS[0];
+  if (HB){
+    const byI = UNITS.find(u => String(u.i) === String(HB));
+    const byN = UNITS.find(u => String(u.n) === String(HB));
+    if (byI) start = byI; else if (byN) start = byN;
+  }
+  selBlock.value = String(start.i);
+  resize();
+  hideLoad();
+  pickBlock(selBlock.value);
+  tick();
+}
+boot();
 </script>
 </body>
 </html>
