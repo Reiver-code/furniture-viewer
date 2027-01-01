@@ -487,10 +487,15 @@ function pick(ev){
   const hit = ray.intersectObjects(ITEMS.filter(i => i.mesh.visible).map(i => i.mesh), false)[0];
   return hit ? ITEMS.find(i => i.mesh === hit.object) : null;
 }
-cv.addEventListener('click', ev => {
+let downX = 0, downY = 0;
+cv.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; });
+cv.addEventListener('pointerup', ev => {
+  if(ev.button !== 0) return;
+  if(Math.hypot(ev.clientX - downX, ev.clientY - downY) > 4) return;
   const it = pick(ev);
   selectItem(it, false);
 });
+
 cv.addEventListener('dblclick', ev => {
   const it = pick(ev);
   if(it) enterDetail(it);
