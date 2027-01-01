@@ -315,10 +315,13 @@ function buildBlock(bi){
     });
     f.host = host;
   });
-  // позиции: панели — по объёму, самая крупная №1; крепёж — Б/П
-  panels.slice().sort((a, b) => vol(b.size) - vol(a.size)).forEach((p, i) => p.pos = String(i + 1));
-  panels.forEach(p => p.pos = String(p.pos));
-  fast.forEach(f => f.pos = 'Б/П');
+    // позиции: оригинальный номер из «Базиса» (artpose), как в инспекторе вьюера
+  panels.forEach(p => {
+    let a = p.mesh.userData && p.mesh.userData.artpose;
+    if(a === undefined || a === null || a === '') a = p.mesh.userData && p.mesh.userData.part && p.mesh.userData.part.artpose;
+    p.pos = (a === undefined || a === null || a === '') ? '—' : String(a);
+  });
+
   buildSpec(panels, fast);
   explode(+rExp.value / 100);
   const bb = new THREE.Box3();
@@ -369,7 +372,7 @@ function buildSpec(panels, fast){
   document.querySelector('#tMod tbody').innerHTML = t;
 
   const tp = document.querySelector('#tParts tbody'); tp.innerHTML = '';
-  panels.slice().sort((a, b) => vol(b.size) - vol(a.size)).forEach(p => {
+  panels.slice().sort((a, b) => (parseInt(a.pos, 10) || 0) - (parseInt(b.pos, 10) || 0)).forEach(p => {
     const col = '#' + matColor(p.matName).getHexString();
     const tr = document.createElement('tr'); tr.className = 'row';
     tr.innerHTML = '<td class="n">' + p.pos + '</td><td><span class="sw" style="background:' + col + '"></span>'
