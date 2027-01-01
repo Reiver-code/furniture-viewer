@@ -158,7 +158,6 @@ table.sp .mt{ display:block; color:var(--muted); font-size:11px }
     <select id="selBlock" title="Блок (сборочная единица)" disabled><option>—</option></select>
     <label>Разлёт <input type="range" id="rExp" min="0" max="220" value="100"></label>
     <button id="bPos" aria-pressed="true" title="Кружки с номерами позиций">Позиции</button>
-    <button id="bFast" aria-pressed="true" title="Подписи крепежа и фурнитуры">Крепёж</button>
     <button id="bPrint" title="Печать / сохранить в PDF">Печать</button>
   </div>
 </header>
@@ -401,13 +400,10 @@ function refreshOverlay(){
   const gPos = ID('gPos'), gFast = ID('gFast'), gDim = ID('gDim');
   gPos.innerHTML = ''; gFast.innerHTML = ''; gDim.innerHTML = '';
   const showPos = ID('bPos').getAttribute('aria-pressed') === 'true';
-  const showFast = ID('bFast').getAttribute('aria-pressed') === 'true';
   // кружки позиций с расталкиванием
   const pts = [];
   ITEMS.forEach(it => {
     if(it.mesh.visible === false) return;
-    const isFastL = it.fast ? showFast : showPos;
-    if(!isFastL) return;
     const pr = project(it.center);
     if(pr.z > 1) return;
     pts.push({x: pr.x, y: pr.y, t: it.pos, fast: it.fast, it: it});
@@ -435,38 +431,12 @@ function refreshOverlay(){
     g.addEventListener('click', () => selectItem(pt.it, true));
     gPos.appendChild(g);
   });
-  // размерные линии выбранной детали
-  if(selected && selected.mesh.visible){
-    const s = selected.size, c = selected.center;
-    const corners = [];
-    for(let xi = -1; xi <= 1; xi += 2) for(let yi = -1; yi <= 1; yi += 2) for(let zi = -1; zi <= 1; zi += 2)
-      corners.push(project(new THREE.Vector3(c.x + xi * s.x / 2, c.y + yi * s.y / 2, c.z + zi * s.z / 2)));
-    const xs = corners.map(p => p.x), ys = corners.map(p => p.y);
-    const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
-    const y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-    const m = 14;
-    [[y0 - m, x0, x1, s.x], [y1 + m, x0, x1, s.x], [x0 - m, y0, y1, s.y], [x1 + m, y0, y1, s.y]].forEach((d, i) => {
-      if(i > 1 && s.x < s.z * 0.35 && i === 3) return;   // толщину показываем один раз
-      const g = el('g', {});
-      g.appendChild(el('line', {x1: d[1], y1: d[0], x2: d[2], y2: d[0], stroke: '#2b2620',
-        'stroke-width': 0.9, 'marker-end': 'url(#ar)', 'marker-start': 'url(#ar)'}));
-      const tx = el('text', {x: ((d[1] + d[2]) / 2).toFixed(1), y: (d[0] + (i < 2 ? -4 : 11)).toFixed(1),
-        'text-anchor': 'middle', 'font-size': 10, fill: '#2b2620'});
-      tx.textContent = fmt(d[3]);
-      g.appendChild(tx); gDim.appendChild(g);
-    });
-  }
+  
 }
 ctl.addEventListener('change', refreshOverlay);
 ID('bPos').addEventListener('click', e => {
   const b = e.currentTarget;
   b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-  refreshOverlay();
-});
-ID('bFast').addEventListener('click', e => {
-  const b = e.currentTarget;
-  const on = b.getAttribute('aria-pressed') !== 'true';
-  b.setAttribute('aria-pressed', on ? 'true' : 'false');
   refreshOverlay();
 });
 
