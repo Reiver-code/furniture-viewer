@@ -401,10 +401,11 @@ function refreshOverlay(){
   gPos.innerHTML = ''; gFast.innerHTML = ''; gDim.innerHTML = '';
   const showPos = ID('bPos').getAttribute('aria-pressed') === 'true';
   // кружки позиций с расталкиванием
-  const pts = [];
+    const pts = [];
   ITEMS.forEach(it => {
-    if(it.mesh.visible === false) return;
+    if(it.mesh.visible === false || it.fast || !showPos) return;
     const pr = project(it.center);
+
     if(pr.z > 1) return;
     pts.push({x: pr.x, y: pr.y, t: it.pos, fast: it.fast, it: it});
   });
