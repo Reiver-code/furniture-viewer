@@ -390,9 +390,19 @@ function buildSpec(panels, fast){
     const tr = document.createElement('tr'); tr.className = 'row';
     tr.innerHTML = '<td><span class="sw" style="background:' + col + '"></span>' + esc(n) + '</td><td class="q">' + grp[n].length + '</td>';
     tr.addEventListener('click', () => {
-      grp[n].forEach(f => f.mesh.material.emissive.setHex(0x224466));
-      selected = null; refreshOverlay();
-    });
+  ITEMS.forEach(x => {
+    x.mesh.material.emissive.setHex(0x000000);
+    if(x.mesh.material.emissiveIntensity !== undefined) x.mesh.material.emissiveIntensity = 1;
+    if(x.mesh.userData && x.mesh.userData.edge) x.mesh.userData.edge.material.color.setHex(0x2a2a2e);
+  });
+  grp[n].forEach(f => {
+    f.mesh.material.emissive.setHex(0xff7a00);
+    f.mesh.material.emissiveIntensity = 1.2;
+    if(f.mesh.userData && f.mesh.userData.edge) f.mesh.userData.edge.material.color.setHex(0xff7a00);
+  });
+  selected = null; refreshOverlay();
+});
+
     tf.appendChild(tr);
   });
   if(!fast.length) tf.innerHTML = '<tr><td class="empty">крепёж не найден</td></tr>';
@@ -401,13 +411,24 @@ function esc(s){ return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&l
 
 /* ---------- выбор ---------- */
 function selectItem(it, scroll){
-  ITEMS.forEach(x => x.mesh.material.emissive.setHex(0x000000));
+  ITEMS.forEach(x => {
+    x.mesh.material.emissive.setHex(0x000000);
+    if(x.mesh.material.emissiveIntensity !== undefined) x.mesh.material.emissiveIntensity = 1;
+    if(x.mesh.userData && x.mesh.userData.edge) x.mesh.userData.edge.material.color.setHex(0x2a2a2e);
+  });
   selected = it;
-  if(it){ it.mesh.material.emissive.setHex(0x224466);
+  if(it){
+    if(it.mesh.material.emissive){
+      it.mesh.material.emissive.setHex(0xff7a00);
+      it.mesh.material.emissiveIntensity = 1.2;
+    }
+    if(it.mesh.userData && it.mesh.userData.edge) it.mesh.userData.edge.material.color.setHex(0xff7a00);
     if(it.row){ document.querySelectorAll('#tParts tr.row.on').forEach(r => r.classList.remove('on'));
-      it.row.classList.add('on'); if(scroll) it.row.scrollIntoView({block: 'nearest'}); } }
+      it.row.classList.add('on'); if(scroll) it.row.scrollIntoView({block: 'nearest'}); }
+  }
   refreshOverlay();
 }
+
 addEventListener('keydown', e => { if(e.key === 'Escape') selectItem(null, false); });
 
 /* ---------- SVG-разметка ---------- */
