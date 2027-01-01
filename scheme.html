@@ -156,7 +156,7 @@ table.sp .mt{ display:block; color:var(--muted); font-size:11px }
       <div id="srchList" hidden></div>
     </span>
     <select id="selBlock" title="Блок (сборочная единица)" disabled><option>—</option></select>
-    <label>Разлёт <input type="range" id="rExp" min="0" max="220" value="100"></label>
+    <label>Разлёт <input type="range" id="rExp" min="0" max="220" value="20"></label>
     <button id="bPos" aria-pressed="true" title="Кружки с номерами позиций">Позиции</button>
     <button id="bPrint" title="Печать / сохранить в PDF">Печать</button>
   </div>
@@ -322,13 +322,16 @@ function explode(k){
     let o = it.center.clone().sub(C).multiplyScalar(EXP_GAIN * k);
     if(o.lengthSq() < 1e-12) o.set(1, 0, 0).multiplyScalar(minSep);
     else if(o.length() < minSep) o.setLength(minSep);
-    off.set(it, o);
+        off.set(it, o);
+    it.off = o.clone();
     it.mesh.position.copy(it.baseP).add(o);
   });
   ITEMS.forEach(it => {
     if(!it.fast || !it.host) return;
-    it.mesh.position.copy(it.baseP).add(off.get(it.host) || new THREE.Vector3());
+    it.off = (off.get(it.host) || new THREE.Vector3()).clone();
+    it.mesh.position.copy(it.baseP).add(it.off);
   });
+
 }
 
 /* ---------- спецификация ---------- */
@@ -404,7 +407,8 @@ function refreshOverlay(){
     const pts = [];
   ITEMS.forEach(it => {
     if(it.mesh.visible === false || it.fast || !showPos) return;
-    const pr = project(it.center);
+        const pr = project(it.center.clone().add(it.off || new THREE.Vector3()));
+
 
     if(pr.z > 1) return;
     pts.push({x: pr.x, y: pr.y, t: it.pos, fast: it.fast, it: it});
