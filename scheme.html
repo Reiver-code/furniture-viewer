@@ -37,6 +37,8 @@ body{ display:flex; flex-direction:column; overflow:hidden }
   background:#fff; border:1px solid var(--line2); border-radius:8px; box-shadow:0 8px 22px rgba(42,42,46,.18); z-index:60 }
 #srchList div{ padding:6px 10px; cursor:pointer; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 #srchList div:hover{ background:#f0f0f3 }
+#spec tr.row.found td{ background:#e6e6ea !important; transition:background .9s }
+#srchList div.none{ color:#8a8a93; cursor:default }
 .srch{ position:relative }
 .ctl button, .lnk, #specArr, #barArr, #dvBar button{ touch-action:manipulation; -webkit-tap-highlight-color:transparent }
 
@@ -548,22 +550,97 @@ ID('bPrint').addEventListener('click', () => window.print());
 
 /* ---------- поиск ---------- */
 const srchIn = ID('srchIn'), srchList = ID('srchList');
-srchIn.addEventListener('input', () => {
-  const q = srchIn.value.trim().toLowerCase();
-  srchList.hidden = true;
-  if(q.length < 2) return;
-  const hits = ITEMS.filter(it => (it.name + ' ' + it.matName).toLowerCase().includes(q));
-  srchList.innerHTML = '';
-  hits.slice(0, 12).forEach(it => {
-    const d = document.createElement('div');
-    d.textContent = (it.fast ? '' : '№' + it.pos + '. ') + it.name;
-    d.addEventListener('click', () => { srchList.hidden = true; srchIn.value = '';
-      selectItem(it, true); if(!it.fast && !detailMode) enterDetail(it); });
-    srchList.appendChild(d);
+let srchHits = [], srchCur = -1;
+
+function srchIndex(){
+  const out = [];
+  const grp = {};
+  ITEMS.forEach(it => {
+    if(it.fast) return;
+    const k = it.pos + '|' + it.name;
+    (grp[k] = grp[k] || {pos: it.pos, name: it.name, items: [], size: it.size}).items.push(it);
   });
-  srchList.hidden = !hits.length;
+  Object.keys(grp).sort((a, b) => (parseInt(grp[a].pos, 10) || 1e9) - (parseInt(grp[b].pos, 10) || 1e9))
+    .forEach(k => {
+      const g = grp[k];
+      out.push({kind: 'деталь', pos: g.pos, name: g.name, n: g.items.length, dims: dimsStr(g.size), items: [g.items[0]]});
+    });
+  const fg = {};
+  ITEMS.forEach(it => { if(it.fast) (fg[it.name] = fg[it.name] || []).push(it); });
+  Object.keys(fg).sort().forEach(n => out.push({kind: 'крепёж', pos: '', name: n, n: fg[n].length, dims: '', items: fg[n]}));
+  return out;
+}
+function srchRender(){
+  if(!srchHits.length){
+    srchList.innerHTML = '<div class="none">в этом модуле ничего не найдено</div>';
+    return;
+  }
+  srchList.innerHTML = srchHits.map((e, i) =>
+    '<div data-i="' + i + '">' + esc(e.kind) + (e.pos ? ' №' + esc(e.pos) : '') + ' · ' + esc(e.name)
+    + (e.dims ? ' — ' + esc(e.dims) : '') + (e.n > 1 ? ' · ' + e.n + ' шт.' : '') + '</div>').join('');
+}
+function srchRun(){
+  const q = srchIn.value.trim().toLowerCase();
+  if(!q || !ITEMS.length){ srchList.hidden = true; srchHits = []; srchCur = -1; return; }
+  const words = q.split(/\s+/).filter(Boolean);
+  srchHits = srchIndex().filter(e => {
+    const nm = e.name.toLowerCase();
+    if(e.pos && e.pos.toLowerCase() === q) return true;
+    return words.every(w => nm.indexOf(w) >= 0);
+  }).slice(0, 40);
+  srchCur = srchHits.length ? 0 : -1;
+  srchRender();
+  srchList.hidden = false;
+}
+function srchPick(i){
+  const e = srchHits[i];
+  if(!e) return;
+  srchList.hidden = true;
+  const first = e.items[0];
+  if(e.kind === 'крепёж'){
+    ITEMS.forEach(x => {
+      x.mesh.material.emissive.setHex(0x000000);
+      if(x.mesh.material.emissiveIntensity !== undefined) x.mesh.material.emissiveIntensity = 1;
+      if(x.mesh.userData && x.mesh.userData.edge) x.mesh.userData.edge.material.color.setHex(0x2a2a2e);
+    });
+    e.items.forEach(f => {
+      f.mesh.material.emissive.setHex(0xff7a00);
+      f.mesh.material.emissiveIntensity = 1.2;
+      if(f.mesh.userData && f.mesh.userData.edge) f.mesh.userData.edge.material.color.setHex(0xff7a00);
+    });
+    selected = null; refreshOverlay();
+  } else {
+    selectItem(first, true);
+  }
+  let row = first.row || null;
+  if(!row) document.querySelectorAll('#spec tr.row').forEach(tr => {
+    if(!row && tr.textContent.toLowerCase().indexOf(e.name.toLowerCase()) >= 0) row = tr;
+  });
+  if(row){
+    try{ row.scrollIntoView({block:'center', behavior:'smooth'}); }catch(_){ row.scrollIntoView(); }
+    row.classList.add('found');
+    setTimeout(() => row.classList.remove('found'), 1800);
+  }
+}
+srchIn.addEventListener('input', srchRun);
+srchIn.addEventListener('focus', () => { if(srchIn.value) srchRun(); });
+srchIn.addEventListener('keydown', e => {
+  if(srchList.hidden && e.key !== 'Escape'){ if(e.key === 'ArrowDown' || e.key === 'Enter') srchRun(); }
+  if(e.key === 'ArrowDown'){ if(srchHits.length){ srchCur = (srchCur + 1) % srchHits.length; srchRender(); } e.preventDefault(); }
+  else if(e.key === 'ArrowUp'){ if(srchHits.length){ srchCur = (srchCur - 1 + srchHits.length) % srchHits.length; srchRender(); } e.preventDefault(); }
+  else if(e.key === 'Enter'){ if(srchCur >= 0) srchPick(srchCur); e.preventDefault(); }
+  else if(e.key === 'Escape'){ srchList.hidden = true; srchIn.blur(); }
 });
-document.addEventListener('click', e => { if(!e.target.closest || !e.target.closest('.srch')) srchList.hidden = true; });
+srchList.addEventListener('mousedown', e => {
+  const d = e.target.closest('[data-i]');
+  if(!d) return;
+  e.preventDefault();
+  srchPick(+d.dataset.i);
+});
+document.addEventListener('pointerdown', e => {
+  if(!srchList.hidden && !e.target.closest('.srch')) srchList.hidden = true;
+});
+
 
 /* ---------- телефон ---------- */
 ID('specArr').addEventListener('click', () => document.body.classList.toggle('kkspec'));
