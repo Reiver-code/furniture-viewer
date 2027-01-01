@@ -265,12 +265,19 @@ function buildBlock(bi){
   ITEMS = []; selected = null; detailMode = false; ID('dvBar').hidden = true;
   const list = BLOCKS[bi].list;
   const panels = [], fast = [];
-  list.forEach(m => {
-    m.updateWorldMatrix(true, false);
-    const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
-    m.matrixWorld.decompose(p, q, s);
+    list.forEach(m => {
+    if(!m.userData.baseP){
+      m.updateWorldMatrix(true, false);
+      const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+      m.matrixWorld.decompose(p, q, s);
+      m.userData.baseP = p.clone(); m.userData.baseQ = q.clone(); m.userData.baseS = s.clone();
+    }
     if(m.parent) m.parent.remove(m);
-    root.add(m); m.position.copy(p); m.quaternion.copy(q); m.scale.copy(s);
+    root.add(m);
+    m.position.copy(m.userData.baseP);
+    m.quaternion.copy(m.userData.baseQ);
+    m.scale.copy(m.userData.baseS);
+
     m.visible = true;
     if(!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
         const orig = m.material;
