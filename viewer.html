@@ -14,7 +14,7 @@
       <input id="srchIn" type="search" autocomplete="off" spellcheck="false" placeholder="поиск детали...">
       <div id="srchList" hidden></div>
     </span>
-    <button id="modeBtn" title="Переключить режим (клавиша W)">в текстурах</button>
+    <button id="modeBtn" title="Переключить режим (клавиша W)">Режим: обычный</button>
     <button id="animBtn" aria-label="Анимация" title="Запустить анимацию"></button>
   </div>
 </header>
@@ -272,65 +272,44 @@ barArr.addEventListener('click',()=>{ document.body.classList.toggle('kkbar0'); 
 const srchIn=document.getElementById('srchIn'), srchList=document.getElementById('srchList');
 let srchNamed=[], srchHits=[], srchCur=-1, srchHi=null;
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-/* имя детали: свои метки, затем имя узла-предка, затем имя материала */
-const SRCH_JUNK=/^(mesh|object|node|box|group|part|geom|primitive)[\s_.\-]*\d*$/i;
-function pickName(cands){
-  let any='';
-  for(const c of cands){
-    if(!c) continue;
-    if(!any) any=c;
-    if(!SRCH_JUNK.test(c.trim())) return c;
-  }
-  return any;
-}
-function nameOf(o){
-  const root=window.KK.current||null;
-  const anc=[];
-  let p=o;
-  while(p&&p!==root){ anc.push(p); p=p.parent; }
-  return pickName(anc.map(n=>(n.userData&&(n.userData.part||n.userData.name))||n.name||''));
-}
-/* крепёж и фурнитура в поиске не участвуют */
-const FAST_RE=/(петл|минификс|эксцентрик|конфмат|шкант|шарнир|саморез|шуруп|винт|гвозд|скоб|полкодерж|подпятник|опор|загл|направл|ролик|колес|ручк|магнит|задвиж|полоз|газлифт|доводчик|держател|крючк)/i;
-/* номер позиции: ищем в метаданных узла и его предков */
-function posOf(o){
-  const root=window.KK.current||null;
-  let p=o;
-  while(p&&p!==root){
-    const u=p.userData||{};
-    let v;
-    for(const k of ['pos','posn','posNum','posNo','position','num','nomer','poz']){
-      if(u[k]!==undefined&&u[k]!==null&&u[k]!==''){ v=u[k]; break; }
+const fmt=n=>(Math.round(n*10)/10).toLocaleString('ru-RU');
+function dimsStr(s){const a=[s.x,s.y,s.z].sort((x,y)=>y-x);return fmt(a[0])+'×'+fmt(a[1])+'×'+fmt(a[2]);}
+// --- словарь крепежа/фурнитуры: в поиск не попадает ---
+const FAST_RE=/(петл|minifix|минификс|эксцент|конфмат|шкант|саморез|шуруп|направл|ручк|опор|заглуш|газлифт|доводчик|полкодерж|стяжк|болт|винт|гайк|дюбел|крепеж|фурнит)/i;
+function junkName(s){s=String(s||'').trim();return !s||/^(mesh|object|box|group|node|empty|geometry)[\s_\-]?\.?\d*$/i.test(s);}
+function normPos(s){return String(s).trim().replace(/^0+(?=\d)/,'').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');}
+function metaOf(o){
+  let best='',fast=false,pos=null,bnode=null;
+  for(let x=o;x;x=x.parent){
+    const ud=x.userData||{};
+    if(ud.part){if(!best){best=String(ud.part);bnode=x;}fast=fast||FAST_RE.test(String(ud.part));}
+    const nm=String(x.name||'').trim();
+    if(!junkName(nm)){if(!best){best=nm;bnode=x;}fast=fast||FAST_RE.test(nm);}
+    if(!pos){
+      let a=ud.artpose;
+      if(a===undefined||a===null||a==='') a=ud.part&&ud.part.artpose;
+      if(a!==undefined&&a!==null&&a!==''){const m=normPos(a);if(/^\d{1,4}(\.\d{1,2})?$/.test(m))pos=m;}
     }
-    if(v!==undefined){
-      const s=String(v).trim();
-      if(/^\d+$/.test(s)) return s;
-    }
-    p=p.parent;
+    if(x===KK.current)break;
   }
-  return '';
+  return {name:best,fast,pos,node:bnode||o};
 }
 function buildIndex(){
   srchNamed=[]; const root=window.KK.current; if(!root) return;
   const grp={};
   root.traverse(o=>{
     if(!o.isMesh) return;
-    const n=pickName([
-      o.userData&&o.userData.part,
-      o.userData&&o.userData.name,
-      o.name,
-      nameOf(o.parent),
-      o.material&&o.material.name
-    ]);
-    if(!n||FAST_RE.test(n)) return;
-    const g=grp[n]=grp[n]||[];
-    if(!g.length){
-      g.pos=posOf(o);
-      if(!g.pos&&o.parent) g.pos=posOf(o.parent);
-    }
-    g.push(o);
+    const meta=metaOf(o);
+    if(!meta.name) return;      // без внятного имени — не индексируем
+    if(meta.fast) return;       // крепёж и фурнитура — мимо поиска
+    const key=meta.name+(meta.pos?'|'+meta.pos:'');
+    const g=grp[key]||(grp[key]={name:meta.name,pos:meta.pos||'—',units:new Set(),first:o,size:null});
+    g.units.add(meta.node); // считаем узлы-детали, а не меши: панель из нескольких мешей = 1 шт.
+    if(!g.size){const bb=new THREE.Box3().setFromObject(o);g.size=bb.getSize(new THREE.Vector3());}
   });
-  Object.keys(grp).sort((a,b)=>a.localeCompare(b,'ru')).forEach(n=>srchNamed.push({name:n,pos:grp[n].pos||'',items:grp[n]}));
+  Object.keys(grp).map(k=>grp[k])
+    .sort((a,b)=>a.name.localeCompare(b.name,'ru')||String(a.pos||'').localeCompare(String(b.pos||''),'ru',{numeric:true}))
+    .forEach(g=>srchNamed.push(g));
 }
 window.addEventListener('kk-model',buildIndex);
 function srchHi2(m){
@@ -341,54 +320,52 @@ function srchHi2(m){
 function srchPick(it){
   if(!it) return;
   if(window.KK.inspector&&typeof window.KK.inspector.select==='function'){
-    try{window.KK.inspector.select(it.items[0]);}catch(e){srchHi2(it.items[0]);}
-  } else srchHi2(it.items[0]);
+    try{window.KK.inspector.select(it.first);}catch(e){srchHi2(it.first);}
+  } else srchHi2(it.first);
   srchList.hidden=true; srchIn.blur();
 }
 function renderSrch(){
   const q=srchIn.value.trim().toLowerCase();
   srchList.innerHTML=''; srchHits=[]; srchCur=-1;
   if(!q){srchList.hidden=true;return;}
-  const qNum=q.replace(/^0+/,'');
+  const qn=q.replace(/^0+(?=\d)/,'');
+  const qIsNum=/^\d{1,4}(\.\d{1,2})?$/.test(qn);
   srchNamed.forEach(n=>{
-    let ok=n.name.toLowerCase().indexOf(q)!==-1;
-    if(!ok&&qNum&&n.pos) ok=String(+qNum)===String(+n.pos);   /* поиск по номеру позиции */
-    if(ok)srchHits.push(n);
+    if(n.name.toLowerCase().indexOf(q)!==-1){srchHits.push(n);return;}
+    if(qIsNum&&n.pos&&(normPos(n.pos)===qn||(qn.indexOf('.')<0&&parseInt(n.pos,10)===parseInt(qn,10))))srchHits.push(n); // «3» находит поз. 3 и поз. 3.1, но не 31
   });
   if(!srchHits.length){
-    const d=document.createElement('div');d.className='none';d.textContent='ничего не найдено';srchList.appendChild(d);
+    const d=document.createElement('div');d.className='none';d.textContent='в этом модуле ничего не найдено';srchList.appendChild(d);
   } else srchHits.slice(0,40).forEach(n=>{
     const d=document.createElement('div');
-    d.innerHTML=esc(n.name)+'<span class="cnt">'+(n.pos?('поз. '+esc(n.pos)):('×'+n.items.length))+'</span>';
+    d.innerHTML=(n.pos&&n.pos!=='—'?'№'+esc(n.pos)+' · ':'')+esc(n.name)
+      +(n.size?' — '+esc(dimsStr(n.size)):'')
+      +(n.units.size>1?' · '+n.units.size+' шт.':'');
+
     d.addEventListener('click',()=>srchPick(n));
     srchList.appendChild(d);
   });
   srchList.hidden=false;
 }
-function srchSel(){
-  [...srchList.children].forEach((d,i)=>d.classList.toggle('sel',i===srchCur));
-}
 srchIn.addEventListener('input',renderSrch);
 srchIn.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){srchList.hidden=true;srchIn.blur();return;}
-  if(!srchHits.length) return;
-  if(e.key==='ArrowDown'){e.preventDefault();srchCur=(srchCur+1)%srchHits.length;srchSel();}
-  else if(e.key==='ArrowUp'){e.preventDefault();srchCur=(srchCur-1+srchHits.length)%srchHits.length;srchSel();}
-  else if(e.key==='Enter'){e.preventDefault();srchPick(srchHits[srchCur>=0?srchCur:0]);}
+  const rows=[...srchList.querySelectorAll('div')].filter(d=>!d.classList.contains('none'));
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if(!srchHits.length) return;
+    e.preventDefault();
+    srchCur=(srchCur+(e.key==='ArrowDown'?1:-1)+srchHits.length)%srchHits.length;
+    rows.forEach((d,i)=>d.classList.toggle('cur',i===srchCur));
+    const curRow=rows[srchCur]; if(curRow) curRow.scrollIntoView({block:'nearest'});
+  }else if(e.key==='Enter'){
+    if(srchCur>=0&&srchHits[srchCur]) srchPick(srchHits[srchCur]);
+  }else if(e.key==='Escape'){srchList.hidden=true;}
 });
-document.addEventListener('pointerdown',e=>{
-  if(!srchList.hidden&&!srchList.contains(e.target)&&e.target!==srchIn) srchList.hidden=true;
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.srch')) srchList.hidden=true;
 });
-/* кнопка режима: убрать префикс «Режим: », «обычный» → «в текстурах» */
-const modeBtn=document.getElementById('modeBtn');
-if(modeBtn&&window.MutationObserver){
-  const fixMode=()=>{
-    let t=modeBtn.textContent.trim();
-    if(/^режим:\s*/i.test(t)) t=t.replace(/^режим:\s*/i,'');
-    if(t==='обычный') t='в текстурах';
-    if(modeBtn.textContent!==t) modeBtn.textContent=t;
-  };
-  new MutationObserver(fixMode).observe(modeBtn,{childList:true,characterData:true,subtree:true});
-}
+
 </script>
+<script src="js/inspector.js"></script>
+<script src="js/modes.js"></script>
+
 </body></html>
