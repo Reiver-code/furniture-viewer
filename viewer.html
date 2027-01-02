@@ -290,22 +290,47 @@ function nameOf(o){
   while(p&&p!==root){ anc.push(p); p=p.parent; }
   return pickName(anc.map(n=>(n.userData&&(n.userData.part||n.userData.name))||n.name||''));
 }
+/* крепёж и фурнитура в поиске не участвуют */
+const FAST_RE=/(петл|минификс|эксцентрик|конфмат|шкант|шарнир|саморез|шуруп|винт|гвозд|скоб|полкодерж|подпятник|опор|загл|направл|ролик|колес|ручк|магнит|задвиж|полоз|газлифт|доводчик|держател|крючк)/i;
+/* номер позиции: ищем в метаданных узла и его предков */
+function posOf(o){
+  const root=window.KK.current||null;
+  let p=o;
+  while(p&&p!==root){
+    const u=p.userData||{};
+    let v;
+    for(const k of ['pos','posn','posNum','posNo','position','num','nomer','poz']){
+      if(u[k]!==undefined&&u[k]!==null&&u[k]!==''){ v=u[k]; break; }
+    }
+    if(v!==undefined){
+      const s=String(v).trim();
+      if(/^\d+$/.test(s)) return s;
+    }
+    p=p.parent;
+  }
+  return '';
+}
 function buildIndex(){
   srchNamed=[]; const root=window.KK.current; if(!root) return;
   const grp={};
   root.traverse(o=>{
     if(!o.isMesh) return;
-    let n=pickName([
+    const n=pickName([
       o.userData&&o.userData.part,
       o.userData&&o.userData.name,
       o.name,
       nameOf(o.parent),
       o.material&&o.material.name
     ]);
-    if(!n) return;
-    (grp[n]=grp[n]||[]).push(o);
+    if(!n||FAST_RE.test(n)) return;
+    const g=grp[n]=grp[n]||[];
+    if(!g.length){
+      g.pos=posOf(o);
+      if(!g.pos&&o.parent) g.pos=posOf(o.parent);
+    }
+    g.push(o);
   });
-  Object.keys(grp).sort((a,b)=>a.localeCompare(b,'ru')).forEach(n=>srchNamed.push({name:n,items:grp[n]}));
+  Object.keys(grp).sort((a,b)=>a.localeCompare(b,'ru')).forEach(n=>srchNamed.push({name:n,pos:grp[n].pos||'',items:grp[n]}));
 }
 window.addEventListener('kk-model',buildIndex);
 function srchHi2(m){
@@ -324,47 +349,46 @@ function renderSrch(){
   const q=srchIn.value.trim().toLowerCase();
   srchList.innerHTML=''; srchHits=[]; srchCur=-1;
   if(!q){srchList.hidden=true;return;}
-  srchNamed.forEach(n=>{if(n.name.toLowerCase().indexOf(q)!==-1)srchHits.push(n);});
+  const qNum=q.replace(/^0+/,'');
+  srchNamed.forEach(n=>{
+    let ok=n.name.toLowerCase().indexOf(q)!==-1;
+    if(!ok&&qNum&&n.pos) ok=String(+qNum)===String(+n.pos);   /* поиск по номеру позиции */
+    if(ok)srchHits.push(n);
+  });
   if(!srchHits.length){
     const d=document.createElement('div');d.className='none';d.textContent='ничего не найдено';srchList.appendChild(d);
   } else srchHits.slice(0,40).forEach(n=>{
     const d=document.createElement('div');
-    d.innerHTML=esc(n.name)+'<span class="cnt">×'+n.items.length+'</span>';
+    d.innerHTML=esc(n.name)+'<span class="cnt">'+(n.pos?('поз. '+esc(n.pos)):('×'+n.items.length))+'</span>';
     d.addEventListener('click',()=>srchPick(n));
     srchList.appendChild(d);
   });
   srchList.hidden=false;
 }
+function srchSel(){
+  [...srchList.children].forEach((d,i)=>d.classList.toggle('sel',i===srchCur));
+}
 srchIn.addEventListener('input',renderSrch);
 srchIn.addEventListener('keydown',e=>{
-  const rows=[...srchList.querySelectorAll('div')].filter(d=>!d.classList.contains('none'));
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-    if(!srchHits.length) return;
-    e.preventDefault();
-    srchCur=(srchCur+(e.key==='ArrowDown'?1:-1)+srchHits.length)%srchHits.length;
-    rows.forEach((d,i)=>d.classList.toggle('cur',i===srchCur));
-    const curRow=rows[srchCur]; if(curRow) curRow.scrollIntoView({block:'nearest'});
-  }else if(e.key==='Enter'){
-    if(srchCur>=0&&srchHits[srchCur]) srchPick(srchHits[srchCur]);
-  }else if(e.key==='Escape'){srchList.hidden=true;}
+  if(e.key==='Escape'){srchList.hidden=true;srchIn.blur();return;}
+  if(!srchHits.length) return;
+  if(e.key==='ArrowDown'){e.preventDefault();srchCur=(srchCur+1)%srchHits.length;srchSel();}
+  else if(e.key==='ArrowUp'){e.preventDefault();srchCur=(srchCur-1+srchHits.length)%srchHits.length;srchSel();}
+  else if(e.key==='Enter'){e.preventDefault();srchPick(srchHits[srchCur>=0?srchCur:0]);}
 });
-document.addEventListener('click',e=>{
-  if(!e.target.closest('.srch')) srchList.hidden=true;
+document.addEventListener('pointerdown',e=>{
+  if(!srchList.hidden&&!srchList.contains(e.target)&&e.target!==srchIn) srchList.hidden=true;
 });
-
-/* подпись кнопки режима: только название вида («в текстурах», «каркас», «прозрачный») */
+/* кнопка режима: убрать префикс «Режим: », «обычный» → «в текстурах» */
 const modeBtn=document.getElementById('modeBtn');
-function fixModeLabel(){
-  if(!modeBtn) return;
-  const t=modeBtn.textContent;
-  const nt=t.replace(/^\s*Режим:\s*/,'').replace(/обычный/gi,'в текстурах').trim();
-  if(nt!==t) modeBtn.textContent=nt;
+if(modeBtn&&window.MutationObserver){
+  const fixMode=()=>{
+    let t=modeBtn.textContent.trim();
+    if(/^режим:\s*/i.test(t)) t=t.replace(/^режим:\s*/i,'');
+    if(t==='обычный') t='в текстурах';
+    if(modeBtn.textContent!==t) modeBtn.textContent=t;
+  };
+  new MutationObserver(fixMode).observe(modeBtn,{childList:true,characterData:true,subtree:true});
 }
-fixModeLabel();
-if(window.MutationObserver) new MutationObserver(fixModeLabel).observe(modeBtn,{childList:true,characterData:true,subtree:true});
-
 </script>
-<script src="js/inspector.js"></script>
-<script src="js/modes.js"></script>
-
 </body></html>
