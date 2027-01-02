@@ -80,18 +80,19 @@ const stage = ID('stage'), cv = ID('cv'), ovl = ID('ovl');
 const scene = new THREE.Scene(); 
 const BG = 0x2b2f36; // фон основного вьюера
 scene.background = new THREE.Color(BG);
-if(renderer.setClearColor) renderer.setClearColor(BG, 1);
-window.addEventListener('beforeprint', () => {
-  scene.background = new THREE.Color(0xffffff);
-  if(renderer.setClearColor) renderer.setClearColor(0xffffff, 1);
-});
-window.addEventListener('afterprint', () => {
-  scene.background = new THREE.Color(BG);
-  if(renderer.setClearColor) renderer.setClearColor(BG, 1);
-});
 
 const cam = new THREE.PerspectiveCamera(45, 1, 10, 500000);
 const ren = new THREE.WebGLRenderer({canvas: cv, antialias: true, preserveDrawingBuffer: true});
+ren.setClearColor(BG, 1);
+window.addEventListener('beforeprint', () => {
+  scene.background = new THREE.Color(0xffffff);
+  ren.setClearColor(0xffffff, 1);
+});
+window.addEventListener('afterprint', () => {
+  scene.background = new THREE.Color(BG);
+  ren.setClearColor(BG, 1);
+});
+
 ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 scene.add(new THREE.HemisphereLight(0xffffff, 0x55554e, 2.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(1500, 3000, 2000); scene.add(sun);
