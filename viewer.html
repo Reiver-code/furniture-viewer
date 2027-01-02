@@ -1,20 +1,28 @@
 <!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body><div id="st" style="display:none"></div>
 
-<div id="topbar">
-  <a class="tbtn" id="lnkScheme" href="#" title="Открыть схему сборки">Схема сборки</a>
-  <div class="ttl"><b>Модель «<span id="hname">—</span>»</b></div>
-  <span class="srch">
-    <input id="srchIn" placeholder="деталь, крепёж…" autocomplete="off">
-    <div id="srchList"></div>
-  </span>
-  <button id="modeBtn" title="Переключить режим (клавиша W)">Режим: обычный</button>
-</div>
+<header id="bar">
+  <a class="lnk" id="btnScheme" href="#">Схема сборки</a>
+  <div class="ttl"><b id="hname"></b><span id="hsub"></span></div>
+  <div class="ctl">
+    <span class="srch">
+      <label for="srchIn">Поиск:</label>
+      <input id="srchIn" type="search" autocomplete="off" spellcheck="false" placeholder="деталь…">
+      <div id="srchList" hidden></div>
+    </span>
+    <button id="modeBtn" title="Переключить режим (клавиша W)">Режим: обычный</button>
+    <button id="animBtn" aria-label="Анимация" title="Запустить анимацию"></button>
+  </div>
+</header>
+<button id="barArr" type="button" title="Свернуть или развернуть меню" aria-label="Свернуть меню">
+  <svg width="14" height="8" viewBox="0 0 14 8" fill="none"><path d="M1 1l6 6 6-6" stroke="#cdb884" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+
+<div id="stage"></div>
 
 <div id="propsPanel">
     <button class="lay-x" id="pClose" title="Закрыть">&times;</button>
@@ -34,38 +42,52 @@ window.THREE = THREE;
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x2b2f36);
-const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,10,200000);
+const cam=new THREE.PerspectiveCamera(50,1,10,200000);
 const ren=new THREE.WebGLRenderer({antialias:true});
-ren.setSize(innerWidth,innerHeight); document.body.appendChild(ren.domElement);
+const stageEl=document.getElementById('stage');
+stageEl.appendChild(ren.domElement);
+size();
 window.KK={scene,camera:cam,renderer:ren,current:null,THREE};
 scene.add(new THREE.HemisphereLight(0xffffff,0x444444,2));
 const dl=new THREE.DirectionalLight(0xffffff,1.5); dl.position.set(2000,4000,3000); scene.add(dl);
 const ctl=new OrbitControls(cam,ren.domElement); ctl.enableDamping=true;
 (function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam);})();
 
+function size(){
+  const w=stageEl.clientWidth,h=stageEl.clientHeight;
+  if(!w||!h) return;
+  ren.setSize(w,h);
+  cam.aspect=w/h; cam.updateProjectionMatrix();
+}
+addEventListener('resize',size);
+if(window.ResizeObserver) new ResizeObserver(size).observe(stageEl);
+
 // какую модель открывать: ?m=<id папки из models.json>
 const mid=new URLSearchParams(location.search).get('m');
 const hname=document.getElementById('hname');
-const lnkScheme=document.getElementById('lnkScheme');
-if(mid) lnkScheme.href='scheme.html?m='+encodeURIComponent(mid);
-else lnkScheme.style.display='none';
+const hsub=document.getElementById('hsub');
+const btnScheme=document.getElementById('btnScheme');
+const setTtl=n=>{hname.textContent='Модель «'+n+'»';};
 if(!mid){
-  hname.textContent='модель не выбрана';
+  hname.textContent='Модель не выбрана';
+  btnScheme.style.display='none';
   log('Модель не указана: добавьте ?m=<id> к адресу страницы.');
 } else {
+  hsub.textContent=mid;
+  btnScheme.href='scheme.html?m='+encodeURIComponent(mid);
   let info=null;
   try{
     const list=await (await fetch('models.json')).json();
     info=(list||[]).find(x=>x.id===mid);
   }catch(e){ /* models.json необязателен — работаем и без него */ }
   const label=(info&&info.name)||mid;
-  hname.textContent=label;
+  setTtl(label);
   document.title=label+' — вьюер';
   new GLTFLoader().load('models/'+encodeURIComponent(mid)+'/model.gltf',
     g=>{
       const sj=(g.parser&&g.parser.json&&g.parser.json.scenes&&g.parser.json.scenes[0])||null;
       const nm=(sj&&sj.extras&&sj.extras.modelName)||(g.scene&&g.scene.extras&&g.scene.extras.modelName)||null;
-      if(nm){ hname.textContent=nm; document.title=nm+' — вьюер'; }
+      if(nm){ setTtl(nm); document.title=nm+' — вьюер'; }
       g.scene.traverse(o=>{if(o.isMesh&&o.material){
         if(o.material.opacity===undefined)o.material.opacity=1;
         o.material.flatShading=true;o.material.needsUpdate=true;}});
@@ -77,7 +99,7 @@ if(!mid){
 
       window.dispatchEvent(new Event('kk-model'));
       cam.position.copy(c).add(new THREE.Vector3(1,0.7,1).normalize().multiplyScalar(s*1.5));
-      ctl.target.copy(c); cam.lookAt(c);
+      ctl.target.copy(c); cam.lookAt(c); size();
     },
     undefined,
     e=>{
@@ -100,8 +122,8 @@ showAllBtn.id = 'showAllBtn';
 showAllBtn.textContent = 'Показать все детали';
 Object.assign(showAllBtn.style, {
   display:'none', position:'fixed', bottom:'20px', left:'50%', transform:'translateX(-50%)',
-  zIndex:60, background:'#fff', color:'#111', font:'600 14px/1.2 system-ui,sans-serif',
-  padding:'12px 22px', border:'none', borderRadius:'999px',
+  zIndex:60, background:'#333841', color:'#e8eaf0', font:'600 14px/1.2 system-ui,sans-serif',
+  padding:'12px 22px', border:'1px solid #4a5160', borderRadius:'999px',
   boxShadow:'0 4px 14px rgba(0,0,0,.35)', cursor:'pointer'
 });
 document.body.appendChild(showAllBtn);
@@ -121,11 +143,11 @@ setInterval(() => {
 
 
 // ===== Анимация деталей: кнопка =====
-let animItems=[], animPlaying=false, animStart=0, animSet=null, animBtn=null;
+let animItems=[], animPlaying=false, animStart=0, animSet=null;
 const ANIM_DURATION=700, ANIM_MS_MIN=180, ANIM_MS_MAX=12000;
 const svgPlay='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" fill="#e8eaf0"/></svg>';
 const svgPause='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="2.5" width="3.2" height="11" rx="1" fill="#e8eaf0"/><rect x="8.8" y="2.5" width="3.2" height="11" rx="1" fill="#e8eaf0"/></svg>';
-const modeBtnEl=document.getElementById('modeBtn');
+const animBtn=document.getElementById('animBtn');
 
 function clearAnim(){
   animItems.forEach(it=>{ try{
@@ -160,7 +182,6 @@ function setupAnimation(){
     if(row.t==='slide')
       animItems.push({animIdx:+k,pivot,meshes,slide:true,moveVec:axisVec.clone(),basePos:pivot.position.clone(),durMs,progress:0,open:false});
         else{
-      // смещение: в плоскости фасада, от оси вращения к свободному краю
       let offDir=null, offVal=0;
       if(row.s){
         cur.updateMatrixWorld(true);
@@ -200,12 +221,6 @@ function refreshAnimBtn(){
   const playing=!!animSet&&animPlaying;
   animBtn.innerHTML=playing?svgPause:svgPlay;
   animBtn.title=playing?'Остановить анимацию':'Запустить анимацию';
-  if(modeBtnEl){
-    const r=modeBtnEl.getBoundingClientRect();
-    // кнопка анимации — правее кнопки режима, чтобы не перекрывать поле поиска
-    animBtn.style.top=(r.top+(r.height-40)/2)+'px';
-    animBtn.style.left=(r.right+8)+'px';
-  }
 }
 
 function syncAnimIcon(){
@@ -249,58 +264,71 @@ function updateAnimation(now){
 }
 (function animLoop(){ requestAnimationFrame(animLoop); updateAnimation(performance.now()); syncAnimIcon(); })();
 
-animBtn=document.createElement('button');
-animBtn.id='animBtn';
 animBtn.addEventListener('click',()=>{ toggleAnimationFor(animItems); });
 
-document.body.appendChild(animBtn);
-window.addEventListener('resize', refreshAnimBtn);
-if(modeBtnEl && window.ResizeObserver) new ResizeObserver(refreshAnimBtn).observe(modeBtnEl);
-if(modeBtnEl) modeBtnEl.addEventListener('click',()=>setTimeout(refreshAnimBtn,0));
+// стрелка: свернуть/развернуть меню на телефоне
+const barArr=document.getElementById('barArr');
+barArr.addEventListener('click',()=>{ document.body.classList.toggle('kkbar0'); });
 
-// ===== поиск деталей =====
-let parts=[], srchHi=null;
-function collectParts(){
-  parts=[];
-  (KK.current||scene).traverse(o=>{ if(o.isMesh&&!o.userData.wire&&o.name) parts.push(o); });
+/* ---------- поиск по деталям ---------- */
+const srchIn=document.getElementById('srchIn'), srchList=document.getElementById('srchList');
+let srchNamed=[], srchHits=[], srchCur=-1, srchHi=null;
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function buildIndex(){
+  srchNamed=[]; const root=window.KK.current; if(!root) return;
+  const grp={};
+  root.traverse(o=>{
+    if(!o.isMesh) return;
+    const n=o.userData.part||o.userData.name||o.name||'';
+    if(!n) return;
+    (grp[n]=grp[n]||[]).push(o);
+  });
+  Object.keys(grp).sort((a,b)=>a.localeCompare(b,'ru')).forEach(n=>srchNamed.push({name:n,items:grp[n]}));
 }
-window.addEventListener('kk-model',collectParts);
-const srchIn=document.getElementById('srchIn');
-const srchList=document.getElementById('srchList');
-function clearSrchHi(){
-  if(srchHi){
-    if(srchHi.material&&srchHi.material.emissive) srchHi.material.emissive.setHex(srchHi.userData._srchE||0);
-    srchHi=null;
-  }
+window.addEventListener('kk-model',buildIndex);
+function srchHi2(m){
+  if(srchHi&&srchHi.material&&srchHi.material.emissive){srchHi.material.emissive.setHex(0x000000);srchHi.material.emissiveIntensity=1;}
+  srchHi=null;
+  if(m&&m.material&&m.material.emissive){m.material.emissive.setHex(0xcdb884);m.material.emissiveIntensity=1.2;srchHi=m;}
 }
-function pickPart(m){
-  clearSrchHi();
-  if(KK.inspector&&typeof KK.inspector.select==='function'){
-    try{ KK.inspector.select(m); }catch(e){ hl(m); }
-  } else hl(m);
-  function hl(x){
-    if(x.material&&x.material.emissive){
-      x.userData._srchE=x.material.emissive.getHex();
-      x.material.emissive.setHex(0xcdb884);
-      srchHi=x;
-    }
-  }
+function srchPick(it){
+  if(!it) return;
+  if(window.KK.inspector&&typeof window.KK.inspector.select==='function'){
+    try{window.KK.inspector.select(it.items[0]);}catch(e){srchHi2(it.items[0]);}
+  } else srchHi2(it.items[0]);
+  srchList.hidden=true; srchIn.blur();
 }
-srchIn.addEventListener('input',()=>{
+function renderSrch(){
   const q=srchIn.value.trim().toLowerCase();
-  srchList.innerHTML='';
-  if(!q||!parts.length){ srchList.style.display='none'; return; }
-  const hits=parts.filter(m=>m.name.toLowerCase().indexOf(q)!==-1).slice(0,8);
-  if(!hits.length){ srchList.style.display='none'; return; }
-  hits.forEach(m=>{
+  srchList.innerHTML=''; srchHits=[]; srchCur=-1;
+  if(!q){srchList.hidden=true;return;}
+  srchNamed.forEach(n=>{if(n.name.toLowerCase().indexOf(q)!==-1)srchHits.push(n);});
+  if(!srchHits.length){
+    const d=document.createElement('div');d.className='none';d.textContent='ничего не найдено';srchList.appendChild(d);
+  } else srchHits.slice(0,40).forEach(n=>{
     const d=document.createElement('div');
-    d.textContent=m.name;
-    d.addEventListener('click',()=>{ pickPart(m); srchList.style.display='none'; srchIn.value=''; });
+    d.innerHTML=esc(n.name)+'<span class="cnt">×'+n.items.length+'</span>';
+    d.addEventListener('click',()=>srchPick(n));
     srchList.appendChild(d);
   });
-  srchList.style.display='block';
+  srchList.hidden=false;
+}
+srchIn.addEventListener('input',renderSrch);
+srchIn.addEventListener('keydown',e=>{
+  const rows=[...srchList.querySelectorAll('div')].filter(d=>!d.classList.contains('none'));
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if(!srchHits.length) return;
+    e.preventDefault();
+    srchCur=(srchCur+(e.key==='ArrowDown'?1:-1)+srchHits.length)%srchHits.length;
+    rows.forEach((d,i)=>d.classList.toggle('cur',i===srchCur));
+    const curRow=rows[srchCur]; if(curRow) curRow.scrollIntoView({block:'nearest'});
+  }else if(e.key==='Enter'){
+    if(srchCur>=0&&srchHits[srchCur]) srchPick(srchHits[srchCur]);
+  }else if(e.key==='Escape'){srchList.hidden=true;}
 });
-document.addEventListener('click',e=>{ if(!e.target.closest||!e.target.closest('.srch')) srchList.style.display='none'; });
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.srch')) srchList.hidden=true;
+});
 
 </script>
 <script src="js/inspector.js"></script>

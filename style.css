@@ -1,70 +1,85 @@
-html,body{margin:0;height:100%}
-#st{position:fixed;top:10px;left:10px;color:#fff;font:14px monospace;background:rgba(0,0,0,.5);padding:6px 10px;z-index:9;white-space:pre}
-#propsPanel{position:fixed;right:12px;top:64px;width:262px;max-width:calc(100vw - 24px);
-    background:rgba(40,44,52,.94);border:1px solid #4a5160;border-radius:12px;
-    padding:12px 14px;z-index:55;font:13px/1.5 sans-serif;color:#e8eaf0;
-    backdrop-filter:blur(6px);display:none}
-#propsPanel h3{margin:0 0 10px;font-size:14px;font-weight:800;word-break:break-word;padding-right:20px}
-#propsPanel .row{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
-#propsPanel .row span:first-child{color:#9aa3b0}
-#propsPanel button{margin-top:10px;width:100%;padding:8px;cursor:pointer;border:none;
-    border-radius:999px;background:#cdb884;color:#23262c;font-weight:700;font-size:13px}
-#propsPanel button.ghost{background:transparent;color:#e8eaf0;border:1px solid #4a5160}
-#propsPanel button.ghost:hover{background:#3d434e}
-#propsPanel .lay-x{position:absolute;top:8px;right:8px;width:26px;height:26px;border:1px solid #4a5160;
-    border-radius:7px;background:#3d434e;color:#e8eaf0;font-size:16px;cursor:pointer;margin:0}
+/* ---------- style.css: вьюер в стилистике scheme.css ---------- */
+:root{ --paper:#2b2f36; --ink:#e8eaf0; --line:#4a5160; --line2:#5a6170; --panel:#333841;
+  --panel2:#3d434e; --gold:#cdb884; --muted:#9aa3b0; --bg:#23262c; --accent:#cdb884 }
+*{ box-sizing:border-box }
+html,body{ margin:0; height:100%; background:var(--bg); color:var(--ink);
+  font-family:'PT Sans',system-ui,Arial,sans-serif; font-size:14px }
+body{ display:flex; flex-direction:column; overflow:hidden }
 
-/* ===== верхнее меню в стиле scheme.html ===== */
-#topbar{position:fixed;top:10px;left:12px;z-index:50;display:flex;align-items:center;gap:10px;
-    font:14px/1.4 system-ui,sans-serif;color:#e8eaf0}
-.tbtn{display:inline-block;padding:8px 14px;border-radius:8px;background:#333841;border:1px solid #4a5160;
-    color:#cdb884;text-decoration:none;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
-.tbtn:hover{background:#3d434e}
-.ttl{padding:6px 12px;border-radius:8px;background:#333841;border:1px solid #4a5160;white-space:nowrap}
-.ttl b{font-weight:600;font-size:14px;color:#e8eaf0}
-.srch{position:relative;display:inline-block}
-.srch input{width:180px;padding:8px 10px;border-radius:8px;background:#2f343c;border:1px solid #4a5160;
-    color:#e8eaf0;font:13px system-ui,sans-serif;outline:none;box-sizing:border-box}
-.srch input::placeholder{color:#9aa3b0}
-.srch input:focus{border-color:#cdb884}
-#srchList{display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:220px;max-height:240px;overflow:auto;
-    background:#333841;border:1px solid #4a5160;border-radius:8px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-#srchList div{padding:7px 10px;font-size:13px;color:#e8eaf0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#srchList div:hover{background:#3d434e}
+/* журнал ошибок */
+#st{ position:fixed; left:10px; bottom:10px; max-width:80vw; color:#ffb3a7; font:12.5px/1.5 monospace;
+  background:rgba(35,38,44,.9); padding:8px 12px; border-radius:8px; z-index:9; white-space:pre; overflow:auto }
 
-#modeBtn{padding:8px 14px;border-radius:8px;border:1px solid #4a5160;background:#333841;
-    color:#e8eaf0;font:600 13px system-ui,sans-serif;cursor:pointer}
-#modeBtn:hover{background:#3d434e}
+/* ---------- верхняя панель: один в один со scheme ---------- */
+#bar{ flex:0 0 auto; position:relative; z-index:35; background:var(--panel); border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:12px; padding:8px 14px; flex-wrap:wrap }
+#bar .ttl{ display:flex; flex-direction:column; line-height:1.25; margin-right:auto; min-width:0 }
+#bar .ttl b{ font-weight:700; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#bar .ttl span{ font-size:12px; color:var(--muted) }
+.lnk{ display:inline-flex; align-items:center; gap:6px; text-decoration:none; color:var(--gold);
+  border:1px solid var(--line); border-radius:8px; padding:6px 11px; font-size:13.5px; background:var(--panel) }
+.lnk:hover{ background:var(--panel2); border-color:var(--line2) }
+.ctl{ display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.ctl button, .ctl select, .ctl input{ font:13px 'PT Sans',system-ui,sans-serif; color:var(--ink);
+  background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 10px }
+.ctl button{ cursor:pointer }
+.ctl button:hover{ border-color:var(--line2) }
+.ctl button[aria-pressed="true"]{ background:var(--panel2); border-color:var(--gold); color:var(--gold); font-weight:700 }
+.ctl button, .lnk, #barArr{ touch-action:manipulation; -webkit-tap-highlight-color:transparent }
 
-#propsPanel{box-sizing:border-box}
-#propsPanel .lay-x{display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
+/* поиск */
+.srch{ position:relative; display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted) }
+.srch input{ width:200px }
+#srchList{ position:absolute; top:100%; left:0; min-width:260px; max-height:280px; overflow:auto;
+  background:var(--panel); border:1px solid var(--line2); border-radius:8px; box-shadow:0 8px 22px rgba(0,0,0,.5); z-index:60 }
+#srchList div{ padding:6px 10px; cursor:pointer; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#srchList div.cur{ background:var(--gold); color:#23262c }
+#srchList div:hover{ background:var(--panel2) }
+#srchList div.none{ color:#8f96a3; cursor:default }
+#srchList .cnt{ float:right; color:var(--muted); font-size:11px; margin-left:10px }
+#srchList div.cur .cnt{ color:#4a4234 }
 
+/* рабочая область */
+#stage{ flex:1 1 auto; position:relative; min-width:0; min-height:0 }
+#stage canvas{ position:absolute; inset:0; width:100%; height:100%; display:block }
 
-/* мобильные экраны: панель свойств на 80% ширины, по центру */
-@media (max-width:640px){
-  #propsPanel{width:80% !important;max-width:none !important;left:10% !important;right:auto !important;margin:0 !important}
-  #propsPanel h3{overflow-wrap:anywhere}
+/* кнопка анимации */
+#animBtn{ display:none; align-items:center; justify-content:center }
+#animBtn svg{ display:block }
+
+/* ---------- панель свойств ---------- */
+#propsPanel{ position:fixed; right:12px; top:64px; width:262px; max-width:calc(100vw - 24px);
+  background:rgba(51,56,65,.96); border:1px solid var(--line2); border-radius:12px;
+  padding:12px 14px; z-index:55; font:13px/1.5 'PT Sans',system-ui,sans-serif; color:var(--ink);
+  backdrop-filter:blur(6px); display:none }
+#propsPanel h3{ margin:0 0 10px; font-size:14px; font-weight:700; word-break:break-word; padding-right:20px }
+#propsPanel .row{ display:flex; justify-content:space-between; gap:10px; margin-bottom:4px }
+#propsPanel .row span:first-child{ color:var(--muted) }
+#propsPanel button{ margin-top:10px; width:100%; padding:8px; cursor:pointer; border:none;
+  border-radius:999px; background:var(--gold); color:#23262c; font-weight:700; font-size:13px }
+#propsPanel .lay-x{ position:absolute; top:8px; right:8px; width:26px; height:26px; border:1px solid var(--line2);
+  border-radius:7px; background:var(--panel2); color:var(--ink); font-size:16px; cursor:pointer; margin:0;
+  display:flex; align-items:center; justify-content:center; line-height:1; padding:0 }
+#propsPanel .lay-x:hover{ background:var(--line2) }
+#propsPanel button:hover{ filter:brightness(1.06) }
+
+/* «Показать все детали» */
+#showAllBtn{ position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:60;
+  background:var(--panel); color:var(--ink); border:1px solid var(--line2);
+  font:600 14px/1.2 'PT Sans',system-ui,sans-serif; padding:12px 22px; border-radius:999px;
+  box-shadow:0 4px 14px rgba(0,0,0,.35); cursor:pointer; white-space:nowrap }
+#showAllBtn:hover{ background:var(--panel2); border-color:var(--gold) }
+
+/* ---------- телефон: стрелка сворачивания меню ---------- */
+#barArr{ display:none }
+@media screen and (max-width:920px){
+  body.kkbar0 #bar{ display:none }
+  #barArr{ display:flex; position:fixed; z-index:41; left:50%; top:0; margin-left:-29px;
+    width:58px; height:20px; align-items:center; justify-content:center; cursor:pointer;
+    background:var(--panel); border:1px solid var(--line2); border-top:0; border-radius:0 0 10px 10px;
+    box-shadow:0 4px 12px rgba(0,0,0,.4) }
+  #barArr svg{ transform:scaleY(-1) }   /* стрелка вниз — меню скрыто */
+  body.kkbar0 #barArr svg{ transform:none }
+  .srch input{ width:140px }
+  #propsPanel{ top:34px }
 }
-/* на телефоне меню переносится в две строки, поиск скрывается — как в scheme.html */
-@media (max-width:760px){
-  .srch{display:none}
-  #topbar{right:12px;flex-wrap:wrap;gap:8px}
-  #propsPanel{top:auto;bottom:12px}
-}
-/* плавающая кнопка «Показать все детали» */
-#showAllBtn{
-  position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
-  z-index:60;background:#333841;color:#e8eaf0;
-  font:600 14px/1.2 system-ui,sans-serif;
-  padding:12px 22px;border:1px solid #4a5160;border-radius:999px;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;
-}
-#showAllBtn:hover{background:#3d434e}
-
-/* кнопка запуска анимации: справа от кнопки режима */
-#animBtn{position:fixed;z-index:55;width:40px;height:40px;border:1px solid #4a5160;border-radius:8px;
-    background:#333841;cursor:pointer;
-    display:none;align-items:center;justify-content:center;padding:0;
-    box-shadow:0 2px 10px rgba(0,0,0,.35)}
-#animBtn:hover{background:#3d434e}
-#animBtn svg{display:block}
