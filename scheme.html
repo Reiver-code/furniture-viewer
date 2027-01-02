@@ -429,10 +429,13 @@ cv.addEventListener('pointerup', ev => {
   selectItem(it, false);
 });
 
+/* вход в деталь по двойному клику убран*/
+/*
 cv.addEventListener('dblclick', ev => {
   const it = pick(ev);
   if(it) enterDetail(it);
-});
+}); 
+*/
 
 /* ---------- разлёт и печать ---------- */
 rExp.addEventListener('input', () => { if(!detailMode) explode(+rExp.value / 100); refreshOverlay(); });
