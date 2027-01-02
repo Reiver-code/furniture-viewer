@@ -271,7 +271,7 @@ function buildSpec(panels, fast){
   });
   grp[n].forEach(f => {
     f.mesh.material.emissive.setHex(0xcdb884);
-    f.mesh.material.emissiveIntensity = 1;
+    f.mesh.material.emissiveIntensity = 0.6;
     if(f.mesh.userData && f.mesh.userData.edge) f.mesh.userData.edge.material.color.setHex(0xcdb884);
   });
   selected = null; refreshOverlay();
@@ -282,7 +282,6 @@ function buildSpec(panels, fast){
   if(!fast.length) tf.innerHTML = '<tr><td class="empty">крепёж не найден</td></tr>';
 }
 function esc(s){ return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-
 
 /* ---------- выбор ---------- */
 function selectItem(it, scroll){
@@ -295,7 +294,7 @@ function selectItem(it, scroll){
   if(it){
     if(it.mesh.material.emissive){
       it.mesh.material.emissive.setHex(0xcdb884);
-      it.mesh.material.emissiveIntensity = 1;
+      it.mesh.material.emissiveIntensity = 0.6;
     }
     if(it.mesh.userData && it.mesh.userData.edge) it.mesh.userData.edge.material.color.setHex(0xcdb884);
     if(it.row){ document.querySelectorAll('#tParts tr.row.on').forEach(r => r.classList.remove('on'));
@@ -481,7 +480,7 @@ function srchPick(i){
     });
     e.items.forEach(f => {
       f.mesh.material.emissive.setHex(0xcdb884);
-      f.mesh.material.emissiveIntensity = 1;
+      f.mesh.material.emissiveIntensity = 0.6;
       if(f.mesh.userData && f.mesh.userData.edge) f.mesh.userData.edge.material.color.setHex(0xcdb884);
     });
     selected = null; refreshOverlay();
