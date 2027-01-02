@@ -1,6 +1,6 @@
-/* ---------- scheme.css: все стили схемы сборки (тёмная тема, как в основном вьюере) ---------- */
-:root{ --paper:#2b2f36; --ink:#e8eaf0; --line:#4a5160; --line2:#5a6272;
-  --gold:#ff7a00; --muted:#9aa3b0; --bg:#23262c; --panel:#333841; --panel2:#3d434e; --accent:#ff7a00 }
+/* ---------- scheme.css: все стили схемы сборки ---------- */
+:root{ --paper:#2b2f36; --ink:#e8eaf0; --line:#4a5160; --line2:#5a6170; --panel:#333841;
+  --panel2:#3d434e; --gold:#cdb884; --muted:#9aa3b0; --bg:#23262c; --accent:#cdb884 }
 *{ box-sizing:border-box }
 html,body{ margin:0; height:100%; background:var(--bg); color:var(--ink);
   font-family:'PT Sans',system-ui,Arial,sans-serif; font-size:14px }
@@ -10,7 +10,7 @@ body{ display:flex; flex-direction:column; overflow:hidden }
 #bar{ flex:0 0 auto; position:relative; z-index:35; background:var(--panel); border-bottom:1px solid var(--line);
   display:flex; align-items:center; gap:12px; padding:8px 14px; flex-wrap:wrap }
 #bar .ttl{ display:flex; flex-direction:column; line-height:1.25; margin-right:auto; min-width:0 }
-#bar .ttl b{ font-weight:700; font-size:16px; color:#f2f4f8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#bar .ttl b{ font-weight:700; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 #bar .ttl span{ font-size:12px; color:var(--muted) }
 .lnk{ display:inline-flex; align-items:center; gap:6px; text-decoration:none; color:var(--gold);
   border:1px solid var(--line); border-radius:8px; padding:6px 11px; font-size:13.5px; background:var(--panel) }
@@ -18,24 +18,22 @@ body{ display:flex; flex-direction:column; overflow:hidden }
 .ctl{ display:flex; align-items:center; gap:8px; flex-wrap:wrap }
 .ctl button, .ctl select, .ctl input{ font:13px 'PT Sans',system-ui,sans-serif; color:var(--ink);
   background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 10px }
-.ctl select option{ background:var(--panel); color:var(--ink) }
-.ctl button{ cursor:pointer } .ctl button:hover, .ctl select:hover{ border-color:var(--line2); background:var(--panel2) }
+.ctl button{ cursor:pointer } .ctl button:hover, .ctl select:hover{ border-color:var(--line2) }
 .ctl button[aria-pressed="true"]{ background:var(--panel2); border-color:var(--gold); color:var(--gold); font-weight:700 }
 .ctl label{ display:flex; align-items:center; gap:7px; font-size:13px; color:var(--muted) }
-.ctl input[type=range]{ width:112px; accent-color:var(--panel2); padding:0; border:0; background:none }
-.ctl input[type=range]::-webkit-slider-thumb{ background:#e8eaf0; border:1px solid var(--line) }
-.ctl input[type=range]::-moz-range-thumb{ background:#e8eaf0; border:1px solid var(--line) }
+.ctl input[type=range]{ width:112px; accent-color:var(--gold);
+  border-color:var(--panel2); padding:0; border:0; background:none }
 
 .ctl select{ max-width:230px }
 .srch{ display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted) }
 .srch input{ width:200px }
 #srchList{ position:absolute; top:100%; left:0; min-width:260px; max-height:280px; overflow:auto;
-  background:var(--panel); border:1px solid var(--line2); border-radius:8px; box-shadow:0 8px 22px rgba(0,0,0,.45); z-index:60 }
+  background:var(--panel); border:1px solid var(--line2); border-radius:8px; box-shadow:0 8px 22px rgba(0,0,0,.5); z-index:60 }
 #srchList div{ padding:6px 10px; cursor:pointer; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-#srchList div.cur{ background:var(--gold); color:#fff }
+#srchList div.cur{ background:var(--gold); color:#23262c }
 #srchList div:hover{ background:var(--panel2) }
-#spec tr.row.found td{ background:var(--panel2) !important; color:#fff; transition:background .9s }
-#srchList div.none{ color:#8a8a93; cursor:default }
+#spec tr.row.found td{ background:rgba(205,184,132,.22) !important; transition:background .9s }
+#srchList div.none{ color:#8f96a3; cursor:default }
 .srch{ position:relative }
 .ctl button, .lnk, #specArr, #barArr, #dvBar button{ touch-action:manipulation; -webkit-tap-highlight-color:transparent }
 
@@ -48,27 +46,27 @@ main{ flex:1 1 auto; display:flex; min-height:0 }
 #ovl .bal{ pointer-events:auto; cursor:pointer }
 #note{ position:absolute; left:14px; bottom:12px; font-size:11.5px; color:var(--muted);
   background:rgba(35,38,44,.85); padding:4px 9px; border-radius:6px; pointer-events:none; max-width:70% }
-#msg{ position:absolute; inset:0; z-index:120; display:none; color:#ffb3b3; background:var(--panel);
+#msg{ position:absolute; inset:0; z-index:120; display:none; color:#ffb3a7; background:var(--panel2);
   padding:40px; font-size:14px; line-height:1.6; white-space:pre-wrap; overflow:auto }
 
 /* ---------- панель режима «Обзор детали» ---------- */
 #dvBar{ position:absolute; left:14px; top:12px; z-index:8; display:flex; align-items:center;
   gap:10px; background:rgba(51,56,65,.94); border:1px solid var(--line2);
-  border-radius:9px; padding:5px 9px; box-shadow:0 4px 14px rgba(0,0,0,.30) }
+  border-radius:9px; padding:5px 9px; box-shadow:0 4px 14px rgba(0,0,0,.4) }
 #dvBar b{ font-weight:700; font-size:12.5px }
 #dvBar span{ font-size:12px; color:var(--muted); max-width:340px; overflow:hidden;
   text-overflow:ellipsis; white-space:nowrap }
 #dvBar span.dvz{ display:flex; gap:4px; max-width:none; overflow:visible }
 #dvBar button{ border:1px solid var(--line2); background:var(--panel); color:var(--ink); font:inherit;
   font-size:11.5px; padding:3px 10px; border-radius:7px; cursor:pointer }
-#dvBar button:hover{ background:var(--line) }
+#dvBar button:hover{ background:var(--panel2) }
 #dvBar span.dvz button{ padding:2px 0; min-width:28px; text-align:center; font-size:12px }
 #dvBar[hidden]{ display:none }
 
 /* ---------- загрузка ---------- */
 #load{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
   flex-direction:column; gap:10px; background:var(--paper); z-index:5; font-size:14px; color:var(--muted) }
-#load b{ font-weight:700; font-size:17px; color:#f2f4f8 }
+#load b{ font-weight:700; font-size:17px; color:var(--ink) }
 #load.hide{ display:none }
 .spin{ width:34px; height:34px; border:3px solid var(--line); border-top-color:var(--gold);
   border-radius:50%; animation:sp 1s linear infinite }
@@ -83,13 +81,13 @@ main{ flex:1 1 auto; display:flex; min-height:0 }
 table.sp{ border-collapse:collapse; width:100%; font-size:12.2px; line-height:1.3 }
 table.sp th{ text-align:left; font-weight:700; color:var(--muted); font-size:11px;
   text-transform:uppercase; letter-spacing:.03em; border-bottom:1px solid var(--line); padding:3px 4px }
-table.sp td{ border-bottom:1px solid #3f4550; padding:3px 4px; vertical-align:top }
+table.sp td{ border-bottom:1px solid #464c57; padding:3px 4px; vertical-align:top }
 table.sp tr.row{ cursor:pointer }
 table.sp tr.row:hover td{ background:var(--panel2) }
 table.sp tr.row.on td{ background:var(--panel2) }
 table.sp td.n{ width:30px; text-align:center; font-weight:700; white-space:nowrap }
 table.sp td.q, table.sp th.q{ width:38px; text-align:right; white-space:nowrap }
-table.sp td.d{ width:104px; white-space:nowrap; font-variant-numeric:tabular-nums; color:#c9cdd6 }
+table.sp td.d{ width:104px; white-space:nowrap; font-variant-numeric:tabular-nums; color:#d7dae2 }
 table.sp td.v{ width:100% }
 table.sp .mt{ display:block; color:var(--muted); font-size:11px }
 .sw{ display:inline-block; width:9px; height:9px; border-radius:2px; border:1px solid rgba(255,255,255,.35);
@@ -106,12 +104,12 @@ table.sp .mt{ display:block; color:var(--muted); font-size:11px }
     transition:transform .22s ease, visibility 0s linear .22s; touch-action:pan-y }
   body.kkspec #spec{ transform:none; visibility:visible; pointer-events:auto;
     transition:transform .22s ease, visibility 0s linear 0s }
-  #specBk{ display:none; position:fixed; inset:0; z-index:39; background:rgba(0,0,0,.4) }
+  #specBk{ display:none; position:fixed; inset:0; z-index:39; background:rgba(0,0,0,.45) }
   body.kkspec #specBk{ display:block; cursor:pointer }
   #specArr{ display:flex; position:fixed; z-index:41; right:0; top:50%; margin-top:-32px;
     width:30px; height:64px; align-items:center; justify-content:center; cursor:pointer;
     background:var(--panel); border:1px solid var(--line2); border-right:0; border-radius:10px 0 0 10px;
-    box-shadow:-4px 2px 12px rgba(0,0,0,.35) }
+    box-shadow:-4px 2px 12px rgba(0,0,0,.4) }
   body.kkspec #specArr{ right:min(352px,86vw) }
   #specArr svg{ transition:transform .22s ease }
   body.kkspec #specArr svg{ transform:scaleX(-1) }
@@ -123,27 +121,28 @@ table.sp .mt{ display:block; color:var(--muted); font-size:11px }
   body.kkbar0 #barArr svg{ transform:none }
 }
 
-/* ---------- печать: альбомный A4, фон всегда белый ---------- */
+/* ---------- печать: альбомный A4 ---------- */
 @page{ size:A4 landscape; margin:8mm }
 @media print{
-  html,body{ height:auto; overflow:visible; background:#fff; color:#222 }
+  html,body{ height:auto; overflow:visible; background:#fff }
   body{ display:block }
   #bar,#note,#load,#msg,#dvBar,#specArr,#specBk,#barArr,#edgeR{ display:none !important }
   main{ display:block }
-  .ph{ display:flex; align-items:baseline; gap:12px; border-bottom:1.5px solid #222;
+  .ph{ display:flex; align-items:baseline; gap:12px; border-bottom:1.5px solid var(--ink);
        padding-bottom:3mm; margin-bottom:4mm }
-  .ph b{ font-weight:700; font-size:15pt; color:#111 }
+  .ph b{ font-weight:700; font-size:15pt }
   .ph span{ font-size:10pt; color:#55555c }
   .ph i{ margin-left:auto; font-style:normal; font-size:9pt; color:#55555c }
   #stage{ height:174mm; border:none; background:#fff }
   #spec{ flex:none; width:auto; border:0; padding:0; overflow:visible;
-         columns:3; column-gap:8mm; break-before:page; background:#fff; color:#222 }
-  #spec h2{ margin-top:0; break-after:avoid; color:#8a6d3b }
+         columns:3; column-gap:8mm; break-before:page }
+  #spec h2{ margin-top:0; break-after:avoid }
   #spec section{ break-inside:avoid-column; margin-bottom:4mm }
   table.sp{ font-size:8pt }
-  table.sp td, table.sp th{ padding:1px 3px; color:#222; border-color:#c9c9cf }
-  table.sp td.d{ color:#222 }
-  table.sp .mt{ color:#66666e }
-  .sw{ border-color:rgba(0,0,0,.35) }
-  .empty{ color:#55555c }
+  table.sp td, table.sp th{ padding:1px 3px }
+  #spec, #spec *{ color:#2a2a2e }
+  table.sp th{ color:#55555c }
+  table.sp td.d{ color:#3a3a3f }
+  .sw{ border-color:rgba(0,0,0,.25) }
+  .ph b, .ph span, .ph i{ color:#2a2a2e }
 }
