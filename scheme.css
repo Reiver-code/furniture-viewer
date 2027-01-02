@@ -146,3 +146,9 @@ table.sp .mt{ display:block; color:var(--muted); font-size:11px }
   .sw{ border-color:rgba(0,0,0,.25) }
   .ph b, .ph span, .ph i{ color:#2a2a2e }
 }
+
+
+//Скрыть на телефоне ненужные кнопки и поиск
+@media (max-width: 760px){   /* порог возьмите тот же, что в вашем мобильном блоке со шторкой */
+  .srch, #bPos, #bPrint, #note{ display:none !important; }
+}
