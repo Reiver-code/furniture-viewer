@@ -148,7 +148,7 @@ table.sp .mt{ display:block; color:var(--muted); font-size:11px }
 }
 
 
-//Скрыть на телефоне ненужные кнопки и поиск
+/*Скрыть на телефоне ненужные кнопки и поиск*/
 @media (max-width: 760px){   /* порог возьмите тот же, что в вашем мобильном блоке со шторкой */
   .srch, #bPos, #bPrint, #note{ display:none !important; }
 }
