@@ -3,14 +3,18 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
-<style>
-#hdr{position:fixed;top:10px;left:12px;z-index:50;color:#cfd4da;font:14px/1.4 system-ui,sans-serif;background:rgba(20,23,28,.7);padding:6px 12px;border-radius:8px}
-#hdr b{font-weight:600}
-</style>
 </head>
 <body><div id="st" style="display:none"></div>
-<div id="hdr"><b id="hname"></b></div>
-<button id="modeBtn" title="Переключить режим (клавиша W)">Режим: обычный</button>
+
+<div id="topbar">
+  <a class="tbtn" id="lnkScheme" href="#" title="Открыть схему сборки">Схема сборки</a>
+  <div class="ttl"><b>Модель «<span id="hname">—</span>»</b></div>
+  <span class="srch">
+    <input id="srchIn" placeholder="деталь, крепёж…" autocomplete="off">
+    <div id="srchList"></div>
+  </span>
+  <button id="modeBtn" title="Переключить режим (клавиша W)">Режим: обычный</button>
+</div>
 
 <div id="propsPanel">
     <button class="lay-x" id="pClose" title="Закрыть">&times;</button>
@@ -42,6 +46,9 @@ const ctl=new OrbitControls(cam,ren.domElement); ctl.enableDamping=true;
 // какую модель открывать: ?m=<id папки из models.json>
 const mid=new URLSearchParams(location.search).get('m');
 const hname=document.getElementById('hname');
+const lnkScheme=document.getElementById('lnkScheme');
+if(mid) lnkScheme.href='scheme.html?m='+encodeURIComponent(mid);
+else lnkScheme.style.display='none';
 if(!mid){
   hname.textContent='модель не выбрана';
   log('Модель не указана: добавьте ?m=<id> к адресу страницы.');
@@ -116,8 +123,8 @@ setInterval(() => {
 // ===== Анимация деталей: кнопка =====
 let animItems=[], animPlaying=false, animStart=0, animSet=null, animBtn=null;
 const ANIM_DURATION=700, ANIM_MS_MIN=180, ANIM_MS_MAX=12000;
-const svgPlay='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" fill="#fff"/></svg>';
-const svgPause='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="2.5" width="3.2" height="11" rx="1" fill="#fff"/><rect x="8.8" y="2.5" width="3.2" height="11" rx="1" fill="#fff"/></svg>';
+const svgPlay='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" fill="#e8eaf0"/></svg>';
+const svgPause='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="2.5" width="3.2" height="11" rx="1" fill="#e8eaf0"/><rect x="8.8" y="2.5" width="3.2" height="11" rx="1" fill="#e8eaf0"/></svg>';
 const modeBtnEl=document.getElementById('modeBtn');
 
 function clearAnim(){
@@ -195,10 +202,9 @@ function refreshAnimBtn(){
   animBtn.title=playing?'Остановить анимацию':'Запустить анимацию';
   if(modeBtnEl){
     const r=modeBtnEl.getBoundingClientRect();
-    if(r.left-48>=8){
-      animBtn.style.top=(r.top+(r.height-40)/2)+'px';
-      animBtn.style.left=(r.left-48)+'px';
-    } else { animBtn.style.top=(r.bottom+8)+'px'; animBtn.style.left=Math.max(8,r.left)+'px'; }
+    // кнопка анимации — правее кнопки режима, чтобы не перекрывать поле поиска
+    animBtn.style.top=(r.top+(r.height-40)/2)+'px';
+    animBtn.style.left=(r.right+8)+'px';
   }
 }
 
@@ -252,6 +258,49 @@ window.addEventListener('resize', refreshAnimBtn);
 if(modeBtnEl && window.ResizeObserver) new ResizeObserver(refreshAnimBtn).observe(modeBtnEl);
 if(modeBtnEl) modeBtnEl.addEventListener('click',()=>setTimeout(refreshAnimBtn,0));
 
+// ===== поиск деталей =====
+let parts=[], srchHi=null;
+function collectParts(){
+  parts=[];
+  (KK.current||scene).traverse(o=>{ if(o.isMesh&&!o.userData.wire&&o.name) parts.push(o); });
+}
+window.addEventListener('kk-model',collectParts);
+const srchIn=document.getElementById('srchIn');
+const srchList=document.getElementById('srchList');
+function clearSrchHi(){
+  if(srchHi){
+    if(srchHi.material&&srchHi.material.emissive) srchHi.material.emissive.setHex(srchHi.userData._srchE||0);
+    srchHi=null;
+  }
+}
+function pickPart(m){
+  clearSrchHi();
+  if(KK.inspector&&typeof KK.inspector.select==='function'){
+    try{ KK.inspector.select(m); }catch(e){ hl(m); }
+  } else hl(m);
+  function hl(x){
+    if(x.material&&x.material.emissive){
+      x.userData._srchE=x.material.emissive.getHex();
+      x.material.emissive.setHex(0xcdb884);
+      srchHi=x;
+    }
+  }
+}
+srchIn.addEventListener('input',()=>{
+  const q=srchIn.value.trim().toLowerCase();
+  srchList.innerHTML='';
+  if(!q||!parts.length){ srchList.style.display='none'; return; }
+  const hits=parts.filter(m=>m.name.toLowerCase().indexOf(q)!==-1).slice(0,8);
+  if(!hits.length){ srchList.style.display='none'; return; }
+  hits.forEach(m=>{
+    const d=document.createElement('div');
+    d.textContent=m.name;
+    d.addEventListener('click',()=>{ pickPart(m); srchList.style.display='none'; srchIn.value=''; });
+    srchList.appendChild(d);
+  });
+  srchList.style.display='block';
+});
+document.addEventListener('click',e=>{ if(!e.target.closest||!e.target.closest('.srch')) srchList.style.display='none'; });
 
 </script>
 <script src="js/inspector.js"></script>
