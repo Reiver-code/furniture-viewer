@@ -92,7 +92,6 @@ window.addEventListener('afterprint', () => {
   scene.background = new THREE.Color(BG);
   ren.setClearColor(BG, 1);
 });
-
 ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 scene.add(new THREE.HemisphereLight(0xffffff, 0x55554e, 2.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(1500, 3000, 2000); scene.add(sun);
