@@ -156,9 +156,23 @@ function buildBlock(bi){
     m.scale.copy(m.userData.baseS);
 
     m.visible = true;
-    if(!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
-        const orig = m.material;
-    if(orig && orig.map){
+    //Все мешы, чьё имя попало под словарь крепежа (FAST_RE: петли, эксцентрики, минификсы, направляющие и т. д.), получают: текстуру с DoubleSide
+        if(!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+    const orig = m.material;
+    if(isFast(m.userData || {})){
+      // крепёж: единый стальной материал + закрытые торцы
+      if(orig && orig.map){
+        const mat = orig.clone();
+        mat.flatShading = true;
+        mat.side = THREE.DoubleSide;
+        m.material = mat;
+      }else{
+        m.material = new THREE.MeshStandardMaterial({
+          color: 0xb8bcc4, metalness: 0.75, roughness: 0.35,
+          flatShading: true, side: THREE.DoubleSide
+        });
+      }
+    }else if(orig && orig.map){
       const mat = orig.clone();
       mat.flatShading = true;
       m.material = mat;
@@ -166,6 +180,7 @@ function buildBlock(bi){
       const col = matColor(m.userData.matName);
       m.material = new THREE.MeshLambertMaterial({color: col, flatShading: true});
     }
+//
     if(!m.userData.edge){
       const eg = new THREE.EdgesGeometry(m.geometry, 30);
       m.userData.edge = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({color: 0x2a2a2e}));
