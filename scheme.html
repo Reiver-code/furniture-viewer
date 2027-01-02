@@ -270,9 +270,9 @@ function buildSpec(panels, fast){
     if(x.mesh.userData && x.mesh.userData.edge) x.mesh.userData.edge.material.color.setHex(0x2a2a2e);
   });
   grp[n].forEach(f => {
-    f.mesh.material.emissive.setHex(0xff5500);
+    f.mesh.material.emissive.setHex(0xcdb884);
     f.mesh.material.emissiveIntensity = 1.2;
-    if(f.mesh.userData && f.mesh.userData.edge) f.mesh.userData.edge.material.color.setHex(0xff5500);
+    if(f.mesh.userData && f.mesh.userData.edge) f.mesh.userData.edge.material.color.setHex(0xcdb884);
   });
   selected = null; refreshOverlay();
 });
@@ -293,10 +293,10 @@ function selectItem(it, scroll){
   selected = it;
   if(it){
     if(it.mesh.material.emissive){
-      it.mesh.material.emissive.setHex(0xff5500);
+      it.mesh.material.emissive.setHex(0xcdb884);
       it.mesh.material.emissiveIntensity = 1.2;
     }
-    if(it.mesh.userData && it.mesh.userData.edge) it.mesh.userData.edge.material.color.setHex(0xff5500);
+    if(it.mesh.userData && it.mesh.userData.edge) it.mesh.userData.edge.material.color.setHex(0xcdb884);
     if(it.row){ document.querySelectorAll('#tParts tr.row.on').forEach(r => r.classList.remove('on'));
       it.row.classList.add('on'); if(scroll) it.row.scrollIntoView({block: 'nearest'}); }
   }
