@@ -14,7 +14,7 @@
       <input id="srchIn" type="search" autocomplete="off" spellcheck="false" placeholder="поиск детали...">
       <div id="srchList" hidden></div>
     </span>
-    <button id="modeBtn" title="Переключить режим (клавиша W)">Режим: обычный</button>
+    <button id="modeBtn" title="Переключить режим (клавиша W)">в текстурах</button>
     <button id="animBtn" aria-label="Анимация" title="Запустить анимацию"></button>
   </div>
 </header>
@@ -272,12 +272,36 @@ barArr.addEventListener('click',()=>{ document.body.classList.toggle('kkbar0'); 
 const srchIn=document.getElementById('srchIn'), srchList=document.getElementById('srchList');
 let srchNamed=[], srchHits=[], srchCur=-1, srchHi=null;
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+/* имя детали: свои метки, затем имя узла-предка, затем имя материала */
+const SRCH_JUNK=/^(mesh|object|node|box|group|part|geom|primitive)[\s_.\-]*\d*$/i;
+function pickName(cands){
+  let any='';
+  for(const c of cands){
+    if(!c) continue;
+    if(!any) any=c;
+    if(!SRCH_JUNK.test(c.trim())) return c;
+  }
+  return any;
+}
+function nameOf(o){
+  const root=window.KK.current||null;
+  const anc=[];
+  let p=o;
+  while(p&&p!==root){ anc.push(p); p=p.parent; }
+  return pickName(anc.map(n=>(n.userData&&(n.userData.part||n.userData.name))||n.name||''));
+}
 function buildIndex(){
   srchNamed=[]; const root=window.KK.current; if(!root) return;
   const grp={};
   root.traverse(o=>{
     if(!o.isMesh) return;
-    const n=o.userData.part||o.userData.name||o.name||'';
+    let n=pickName([
+      o.userData&&o.userData.part,
+      o.userData&&o.userData.name,
+      o.name,
+      nameOf(o.parent),
+      o.material&&o.material.name
+    ]);
     if(!n) return;
     (grp[n]=grp[n]||[]).push(o);
   });
@@ -327,6 +351,17 @@ srchIn.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
   if(!e.target.closest('.srch')) srchList.hidden=true;
 });
+
+/* подпись кнопки режима: только название вида («в текстурах», «каркас», «прозрачный») */
+const modeBtn=document.getElementById('modeBtn');
+function fixModeLabel(){
+  if(!modeBtn) return;
+  const t=modeBtn.textContent;
+  const nt=t.replace(/^\s*Режим:\s*/,'').replace(/обычный/gi,'в текстурах').trim();
+  if(nt!==t) modeBtn.textContent=nt;
+}
+fixModeLabel();
+if(window.MutationObserver) new MutationObserver(fixModeLabel).observe(modeBtn,{childList:true,characterData:true,subtree:true});
 
 </script>
 <script src="js/inspector.js"></script>
